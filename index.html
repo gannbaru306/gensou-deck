@@ -206,7 +206,7 @@ if(window.ResizeObserver)new ResizeObserver(()=>lay()).observe(cv);
 lay();
 if(!document.__crk){document.__crk=1;addEventListener('keydown',e=>{if(e.key==='ArrowLeft')crGo(-1);if(e.key==='ArrowRight')crGo(1)})}}
 function title(){const ks=Object.keys(CH),K=ks.length>1?Math.min(3,ks.length):0,sl=k=>{const c=CH[k],w=W[c.w]||['—',''];return`<div class="chs"><div class="im">${crIm(k)}</div><h2>${c.n}</h2><div class="win"><div class="r1">HP <b>${c.hp}</b></div><div class="r2">武器：<b>${w[0]}</b><span>${w[1]}</span></div><div class="r3">${c.t}</div></div></div>`};
-$v(`<h1>幻想デッキ録</h1><p class="log">東方 × デッキ構築ローグライク。4つの章を抜け、八雲紫を倒せ。</p><div class="cr"><button class="ar l" onclick="crGo(-1)" aria-label="前へ">‹</button><div class="cv" id="cv">${ks.map(sl).join('')}</div><button class="ar r" onclick="crGo(1)" aria-label="次へ">›</button></div><button class="pri" id="cgo" onclick="crStart()" style="display:block;margin:8px auto 0;min-width:240px"></button>`);crInit()}
+$v(`<h1>メンテ中です…</h1><p class="log">東方 × デッキ構築ローグライク。4つの章を抜け、八雲紫を倒せ。</p><div class="cr"><button class="ar l" onclick="crGo(-1)" aria-label="前へ">‹</button><div class="cv" id="cv">${ks.map(sl).join('')}</div><button class="ar r" onclick="crGo(1)" aria-label="次へ">›</button></div><button class="pri" id="cgo" onclick="crStart()" style="display:block;margin:8px auto 0;min-width:240px"></button>`);crInit()}
 function start(k){const c=CH[k];G={ch:k,hp:c.hp,mhp:c.hp,gold:50,deck:c.deck.split(' ').map(id=>({id})),w:[c.w],act:0,step:0,lives:2};map()}
 // ---- マップ ----
 const NT={b:'戦闘',e:'エリート',c:'宝箱',r:'休憩所',s:'商店',v:'イベント'};
