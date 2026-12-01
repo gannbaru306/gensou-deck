@@ -522,7 +522,7 @@ const _m3=map;map=function(){_m3();try{localStorage.setItem('tdk',JSON.stringify
 const _o3=over;over=function(ok){const l=G.lives;_o3(ok);if(ok||G.lives===l)try{localStorage.removeItem('tdk')}catch(e){}};
 const _t3=title;title=function(){_t3();try{const s=localStorage.getItem('tdk');if(s){const b=document.createElement('button');b.textContent='つづきから';b.className='pri';b.style.marginTop='16px';b.onclick=()=>{G=JSON.parse(s);map()};$('#app').appendChild(b)}}catch(e){}};
 W.wt=['懐中時計','時止め・時の賭け・時操りの凍結+1ターン'];W.lvw=['禁忌の杖','戦闘開始時ブロック+10'];
-CH.f={n:'フランドール・スカーレット',hp:44,w:'lvw',deck:'bz bz bz mb mb sb kk kk lv gz',t:'高火力・低HP型。狂気：戦闘中攻撃のダメージ+1'};
+CH.f={n:'フランドール・スカーレット',hp:48,w:'lvw',deck:'bz bz bz mb mb sb kk kk lv gz',t:'高火力・低HP型。狂気：戦闘中攻撃のダメージ+1'};
 Object.assign(C,{fk:{n:'フォーオブアカインド',c:2,d:{cp:2},u:{c:1},ch:'f'},qd:{n:'QED「495年の波紋」',c:3,d:{dmg:8,hits:3,all:1,fire:1},u:{dmg:11},ch:'f'}});
 TAG.qd='f';RARE.push('qd');UNC.push('fk');SPN.qd=['QED「495年の波紋」','#e5333f','rings'];
 C.ek.d={pw:'en',v:1};Object.assign(C,{dk9:{n:'博麗大結界',c:2,d:{blk:30,ex:1},u:{blk:50}}});TAG.dk9='k';RARE.push('dk9');
@@ -866,8 +866,8 @@ tag('f','z44');tag('i','z45');
 UNC.push('z45','z46','z48','z49');
 // ---- 早苗専用カード ----
 Object.assign(C,{
-z50:{n:'風払い',c:1,d:{dmg:3,hits:2,draw:1},u:{dmg:4},ch:'sn'},
-z51:{n:'奇跡「神風」',c:1,d:{dmg:3,hits:3},u:{hits:4},ch:'sn'},
+z50:{n:'風払い',c:1,d:{dmg:4,hits:2,draw:1},u:{dmg:5},ch:'sn'},
+z51:{n:'奇跡「神風」',c:1,d:{dmg:4,hits:3},u:{hits:4},ch:'sn'},
 z52:{n:'秘術「グレイソーマタージ」',c:2,d:{dmg:5,hits:3},u:{dmg:6},ch:'sn'},
 z53:{n:'奇跡「ミラクルフルーツ」',c:1,d:{heal:7,draw:1},u:{heal:10},ch:'sn'},
 z54:{n:'神徳「五穀豊穣ライスシャワー」',c:2,d:{blk:10,heal:4},u:{blk:14,heal:6},ch:'sn'},
@@ -1381,7 +1381,7 @@ ka9:{n:'御柱「ライジングオンバシラ」',c:2,d:{dmg:6,pc3:4},u:{dmg:8
 ka10:{n:'風雨の神',c:1,d:{evade:1,pil:1},u:{c:0},ch:'ka'},
 ka11:{n:'神威「天津神の威光」',c:3,d:{nb:1,pil:2,ex:1},u:{c:2},ch:'ka'},
 ka12:{n:'蛇神の威光',c:1,d:{dmg:3,hits:2,pm:1},u:{hits:3},ch:'ka'},
-sw1:{n:'ミシャグジの祟り',c:1,d:{dmg:8,cd:1},u:{dmg:10,cd:2},ch:'su'},
+sw1:{n:'ミシャグジの祟り',c:1,d:{dmg:10,cd:1},u:{dmg:12,cd:2},ch:'su'},
 sw2:{n:'土着神の加護',c:1,d:{blk:12,cs:1},u:{blk:15},ch:'su'},
 sw3:{n:'蛙狩「蛙は口ゆえ蛇に呑まれる」',c:1,d:{dmg:8,pierce:1,cs:1},u:{dmg:11},ch:'su'},
 sw4:{n:'祟符「ミシャグジさま」',c:2,d:{dmg:10,all:1,cd:1},u:{dmg:12},ch:'su'},
@@ -1394,7 +1394,7 @@ sw10:{n:'土着神「ミシャグジ総括」',c:3,d:{dmg:16,all:1,cd:2,cs:2},u:
 sw11:{n:'土着神の頂点',c:3,d:{nb:1,cs:1,ex:1,draw:2},u:{c:2},ch:'su'},
 sw12:{n:'洩矢の湖',c:1,d:{draw:2,cs:1},u:{draw:3},ch:'su'}});
 Object.assign(CH,{
-ka:{n:'八坂神奈子',hp:62,w:'yat',deck:'bz bz bz kk kk kk ka1 ka1 ka2 sh',t:'御柱：使ったカード5枚ごとに御柱が1本立つ（最大5）。御柱1本につき攻撃+1、毎ターン開始時ブロック+1'},
+ka:{n:'八坂神奈子',hp:66,w:'yat',deck:'bz bz bz kk kk kk ka1 ka1 ka2 sh',t:'御柱：使ったカード5枚ごとに御柱が1本立つ（最大5）。御柱1本につき攻撃+1、毎ターン開始時ブロック+1'},
 su:{n:'洩矢諏訪子',hp:72,w:'sbt',deck:'bz bz bz kk kk kk sw1 sw1 sw2 sh',t:'祟り神：手札の呪いの害を受けない。戦闘中に持つ呪い1枚につき攻撃+1（最大+6）'}});
 Object.assign(SPN,{ka8:['神祭「エクスパンデッド・オンバシラ」','#e8c468','rings'],ka9:['御柱「ライジングオンバシラ」','#ffb066','rings'],sw10:['土着神「ミシャグジ総括」','#8f5bd6','rain'],sw11:['土着神の頂点','#6bd18a','petals']});
 RARE.push('ka7','ka8','ka11','sw9','sw10','sw11');UNC.push('ka3','ka4','ka6','ka9','sw4','sw6','sw7');
@@ -1410,7 +1410,7 @@ const mkLost=()=>Math.max(0,(G.omh!=null?G.omh:G.mhp)-G.mhp),mkBonus=()=>Math.fl
 function mkGain(n){const o=G.omh!=null?G.omh:G.mhp;if(G.mhp<o)G.mhp=Math.min(o,G.mhp+n)}
 W.phf=['不死鳥の羽','戦闘開始時、最大HPを4回復する（元の最大HPまで）'];
 Object.assign(C,{
-mk1:{n:'鳳凰の火',c:1,d:{dmg:6,fire:1,ld:2},u:{dmg:8},ch:'mo'},
+mk1:{n:'鳳凰の火',c:1,d:{dmg:8,fire:1,ld:2},u:{dmg:10},ch:'mo'},
 mk2:{n:'不死の羽',c:1,d:{blk:6,mkb:1},u:{blk:8,mkb:1},ch:'mo'},
 mk3:{n:'火の鳥',c:2,d:{dmg:10,fire:1,ldr:1},u:{dmg:13},ch:'mo'},
 mk4:{n:'蓬莱の薬',c:2,d:{heal:6,mr:2},u:{heal:9,mr:3},ch:'mo'},
@@ -1422,7 +1422,7 @@ mk9:{n:'火の粉',c:0,d:{dmg:3,fire:1,mr:1},u:{dmg:4},ch:'mo'},
 mk10:{n:'命の炎',c:2,d:{dmg:16,fire:1,ml:2},u:{dmg:20},ch:'mo'},
 mk11:{n:'不死鳥の舞',c:2,d:{blk:10,mr:3},u:{blk:14,mr:4},ch:'mo'},
 mk12:{n:'フジヤマヴォルケイノ',c:3,d:{dmg:25,fire:1},u:{dmg:32},ch:'mo'}});
-Object.assign(CH,{mo:{n:'藤原妹紅',hp:76,w:'phf',deck:'bz bz bz kk kk kk mk1 mk1 mk2 mk7 sh',t:'不死鳥の炎：元の最大HPから5減るたび、火属性のカードのダメージ+1（上限なし）。最大HPの回復は元の最大HPまで。死ぬ（復活する）たびに、攻撃力が永続で+1'}});
+Object.assign(CH,{mo:{n:'藤原妹紅',hp:80,w:'phf',deck:'bz bz bz kk kk kk mk1 mk1 mk2 mk7 sh',t:'不死鳥の炎：元の最大HPから5減るたび、火属性のカードのダメージ+1（上限なし）。最大HPの回復は元の最大HPまで。死ぬ（復活する）たびに、攻撃力が永続で+1'}});
 Object.assign(SPN,{mk7:['火鳥「鳳翼天翔」','#ff7a3d','rings'],mk11:['不死「蓬莱の薬」','#ffb066','petals'],mk12:['蓬莱「凱風快晴 -フジヤマヴォルケイノ-」','#ff4d2e','rain']});
 RARE.push('mk7','mk11','mk12');UNC.push('mk4','mk6','mk8','mk10');
 const _oMk=over;over=function(ok){if(!ok&&B&&B.mrv&&G.hp<=0&&alive().length){B.mrv=0;G.mhp=Math.max(1,Math.floor(G.mhp*.75));G.hp=Math.ceil(G.mhp*.5);B.blk=8;B.psn=0;B.log+=' 不死の炎で復活した！';G.mka=(G.mka||0)+1;fxQ(()=>fxBn('火鳥「鳳翼天翔」','#ff7a3d'),1500);if(!B.hand.length){turn();B.blk=Math.max(B.blk,8);return render()}return render()}const l0=G.lives,r=_oMk(ok);if(G.ch==='mo'&&G.lives<l0)G.mka=(G.mka||0)+1;return r};
@@ -1523,10 +1523,10 @@ kbh:['こいしの帽子','毎ターン開始時、ランダムなカードを1�
 hdf:['葉団扇','攻撃カードを使うたび、1ターンに1回だけ1枚引く'],
 stm:['さとりの第三の目','毎ターン開始時、敵が攻撃を予定していれば1枚引く']});
 Object.assign(CH,{
-mj:{n:'犬走椛(仮)',hp:66,w:'mjs',deck:'bz bz bz kk kk kk mj1 mj2 mj2 sh',t:'千里眼：敵の次の行動を先まで見通せる（現在の行動に加えて、その次の2手を表示）。守りと読みのキャラ'},
-ko:{n:'古明地こいし(仮)',hp:58,w:'kbh',deck:'bz bz bz kk kk kk ko1 ko2 ko3 sh',t:'無意識：毎ターン開始時、手札のランダムな1枚がそのターン0コストになる。ランダム性を味方につけるキャラ'},
-ay:{n:'射命丸文(仮)',hp:60,w:'hdf',deck:'bz bz bz kk kk kk ay1 ay1 ay3 sh',t:'疾風：毎ターン引く枚数+1。0コストとドロー回しで素早く攻める'},
-sa:{n:'古明地さとり(仮)',hp:62,w:'stm',deck:'bz bz bz kk kk kk sa2 sa2 sa3 sh',t:'読心：毎ターン開始時、敵の意図を読む。攻撃を予定する敵1体につきブロック+3、強化を予定する敵1体につき攻撃+1（そのターンのみ）'}});
+mj:{n:'犬走椛',hp:66,w:'mjs',deck:'bz bz bz kk kk kk mj1 mj2 mj4 sh',t:'千里眼：敵の次の行動を先まで見通せる（現在の行動に加えて、その次の2手を表示）。守りと読みのキャラ'},
+ko:{n:'古明地こいし',hp:58,w:'kbh',deck:'bz bz bz kk kk kk ko1 ko2 ko3 sh',t:'無意識：毎ターン開始時、手札のランダムな1枚がそのターン0コストになる。ランダム性を味方につけるキャラ'},
+ay:{n:'射命丸文',hp:60,w:'hdf',deck:'bz bz bz kk kk kk ay1 ay1 ay3 sh',t:'疾風：毎ターン引く枚数+1。0コストとドロー回しで素早く攻める'},
+sa:{n:'古明地さとり',hp:62,w:'stm',deck:'bz bz bz kk kk kk sa2 sa2 sa3 sh',t:'読心：毎ターン開始時、敵の意図を読む。攻撃を予定する敵1体につきブロック+3、強化を予定する敵1体につき攻撃+1（そのターンのみ）'}});
 Object.assign(C,{
 mj1:{n:'見切り',c:0,d:{bka:1},u:{draw:1},ch:'mj'},
 mj2:{n:'先読み',c:1,d:{draw:1,bkn:4},u:{bkn:7},ch:'mj'},
@@ -1537,7 +1537,7 @@ ko2:{n:'忘却',c:1,d:{pur:1,pdr:2},u:{pdr:3},ch:'ko'},
 ko3:{n:'心の迷路',c:1,d:{rra:1,blk:6},u:{blk:10},ch:'ko'},
 ko4:{n:'閉じた瞳',c:2,d:{pw:'zc',v:1},u:{c:1},ch:'ko'},
 ko5:{n:'ハートの弾',c:1,d:{dmg:6,z0:3},u:{dmg:8,z0:4},ch:'ko'},
-ay1:{n:'疾風怒濤',c:0,d:{dmg:3,cc:2,draw:1},u:{dmg:5},ch:'ay'},
+ay1:{n:'疾風怒濤',c:0,d:{dmg:2,cc:2,draw:1},u:{dmg:4},ch:'ay'},
 ay2:{n:'文々。新聞',c:1,d:{pap:1},u:{c:0},ch:'ay'},
 ay3:{n:'風の便り',c:0,d:{lkd:5},u:{lkd:7},ch:'ay'},
 ay4:{n:'風神の加護',c:2,d:{pw:'dr',v:1},u:{c:1},ch:'ay'},
