@@ -193,7 +193,7 @@ const $v=h=>{$('#app').innerHTML=h;scrollTo(0,0)};
 const head=()=>{if(G.gold>999)G.gold=999;try{cxScan()}catch(e){}return `<div class="hd"><span>${CH[G.ch].n}</span><span>HP <b>${G.hp}/${G.mhp}</b></span><span>お賽銭 <b>${G.gold}</b>/999</span><span>${G.act+1}章 ${G.step}/${ACT[G.act].len}</span><button onclick="deckV()">デッキ${G.deck.length}枚</button><button onclick="cxOpen('c')">図鑑</button><button onclick="cxOpen('m')">遊び方</button><span>残機 <b>${'★'.repeat(G.lives)}</b></span><div style="width:100%"><span class="log">武器${G.w.length}個　</span>${G.w.map(k=>`<span class="w" data-tn="${W[k][0]}" data-tip="${W[k][1]}">${W[k][0]}</span>`).join('')}</div></div>`};
 const heal=n=>{const h0=G.hp;G.hp=Math.min(G.mhp,G.hp+n);G.hv=(G.hv||0)+Math.max(0,G.hp-h0);return G.hp};
 // ---- 開始 ----
-const IMG={r:"portrait-v8-reimu.webp",m:"portrait-v8-marisa.webp",s:"portrait-v8-sakuya.webp",f:"portrait-v8-fran.webp",y:"portrait-v8-youmu.webp",re:"portrait-v8-remilia.webp",pc:"portrait-v8-patchouli.webp",al:"portrait-v8-alice.webp",yu:"portrait-v8-yuyuko.webp",ci:"portrait-v9-cirno.webp",sn:"portrait-v10-sanae.webp",ud:"portrait-v10-reisen.webp",ka:"portrait-v10-kanako.webp",su:"portrait-v10-suwako.webp",mo:"portrait-v10-mokou.webp",mj:"portrait-v10-momiji.webp",ko:"portrait-v10-koishi.webp",ay:"portrait-v10-aya.webp"};/* 立ち絵: IMG.r='画像URLまたはdata URI' のように設定(キーはキャラID: r,m,s,f,y,re,pc,al,yu…) */
+const IMG={r:"portrait-v8-reimu.webp",m:"portrait-v8-marisa.webp",s:"portrait-v8-sakuya.webp",f:"portrait-v8-fran.webp",y:"portrait-v8-youmu.webp",re:"portrait-v8-remilia.webp",pc:"portrait-v8-patchouli.webp",al:"portrait-v8-alice.webp",yu:"portrait-v8-yuyuko.webp",ci:"portrait-v9-cirno.webp",sn:"portrait-v10-sanae.webp",ud:"portrait-v10-reisen.webp",ka:"portrait-v10-kanako.webp",su:"portrait-v10-suwako.webp",mo:"portrait-v10-mokou.webp",mj:"portrait-v10-momiji.webp",ko:"portrait-v10-koishi.webp",ay:"portrait-v10-aya.webp",sa:"portrait-v10-satori.webp"};/* 立ち絵: IMG.r='画像URLまたはdata URI' のように設定(キーはキャラID: r,m,s,f,y,re,pc,al,yu…) */
 const crIm=(k,i)=>IMG[k]?`<img src="${IMG[k]}" alt="">`:`<div class="ph">立ち絵未設定<br>IMG.${k} に画像を設定</div>`;
 window.crGo=d=>{const cv=$('#cv');if(cv&&cv.__go)cv.__go(d)};
 window.crStart=()=>{const cv=$('#cv');if(cv)start(Object.keys(CH)[+cv.dataset.i||0])};
@@ -430,7 +430,7 @@ E.ルーミア.sp={at:.5,n:'闇符「ディマーケイション」',mv:[['a',6,
 E.妖夢.sp={at:.5,n:'人鬼「未来永劫斬」',mv:[['a',6,4],['a',18]]};
 E.紫.sp={at:.5,n:'境符「波と粒の境界」',mv:[['a',7,3],['b',3],['a',20,1,'x']]};
 E.レミリア.sp={at:.5,n:'神槍「スピア・ザ・グングニル」',mv:[['a',22,1,'x'],['a',8,3],['b',3]]};
-E.幽々子.sp={at:.6,n:'死蝶「華胥の永眠」',mv:[['a',9,3,'x'],['a',24],['b',2],['a',7,4]]};
+E.幽々子.sp={at:.6,n:'「死蝶『華胥の永眠』」',mv:[['a',9,3,'x'],['a',24],['b',2],['a',7,4]]};
 Object.assign(W,{uch:['天狗の団扇','毎ターン開始時ブロック+3'],rk:['楼観剣','攻撃のダメージ+1'],oni:['鬼の盃','戦闘開始時、攻撃+2・HP-3'],ssb:['賽銭箱','勝利時お賽銭+20'],yak:['永遠亭の薬','勝利時HP+6'],gohei:['御幣','多段ヒットカードのヒット数+1']});
 Object.assign(C,{bc:{n:'ボム補充',c:1,d:{bmb:1,ex:1},u:{c:0}},bs:{n:'ブレイジングスター',c:2,d:{dmg:14,fire:1,pierce:1,hp:3},u:{dmg:19},ch:'m'}});
 TAG.bs='f';UNC.push('bc','bs');
