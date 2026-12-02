@@ -180,8 +180,8 @@ const ACT=[{n:'博麗神社〜霧の湖',len:8,N:['妖精','大妖精','霧の�
 // ---- 共通 ----
 let G,B;
 const has=id=>G.w.includes(id);
-const cs=o=>{const c=C[o.id]||C.bz,d={...c.d,...(o.up?c.u:{}),...(o.nv!==undefined?{nv:o.nv}:{})};const cost=o.cz!==undefined?o.cz:o.up&&c.u.c!==undefined?c.u.c:c.c;delete d.c;return{n:c.n+(o.up?'+':''),cost,d,ch:c.ch||''}};
-const desc=d=>{const s=[];if(d.dmg)s.push(`${d.dmg}ダメージ${d.hits?'×'+d.hits:''}${d.all?'(全体)':''}${d.rnd?'(ランダム)':''}${d.splash?'+他に'+d.splash:''}${d.pierce?'(貫通)':''}`);if(d.blk)s.push(`ブロック+${d.blk}`);if(d.draw)s.push(`${d.draw}枚引く`);if(d.heal)s.push(`HP${d.heal}回復`);if(d.gold)s.push(`お賽銭+${d.gold}`);if(d.evade)s.push('次の攻撃を回避');if(d.add)s.push(`ランダムなカード${d.add}枚を手札へ`);if(d.pw==='atk')s.push(`パワー:攻撃+${d.v}`);if(d.pw==='fire')s.push(`パワー:火属性+${d.v*100}%`);if(d.pw==='tb')s.push(`パワー:毎ターン開始時ブロック+${d.v}`);if(d.pw==='dr')s.push(`パワー:毎ターン${d.v}枚多く引く`);if(d.pw==='rg')s.push(`パワー:毎ターン開始時HP${d.v}回復`);if(d.hs)s.push(`手札1枚につき${d.hs}ダメージ`);if(d.ds)s.push(`捨札1枚につき${d.ds}ダメージ`);if(d.bd)s.push('現在のブロック分のダメージ');if(d.wk)s.push(`${d.wka?'全ての敵':'敵1体'}の攻撃-3(${d.wk}ターン)`);if(d.frz)s.push('敵を凍結');if(d.psn)s.push(`敵に毒${d.psn}`);if(d.en)s.push(`霊力+${d.en}`);if(d.hp)s.push(`HP-${d.hp}`);if(d.nx)s.push('次の攻撃のダメージ2倍');if(d.ref)s.push('手札を全て捨てて5枚引く');if(d.upall)s.push('手札を全て強化(戦闘中)');if(d.cp)s.push(`手札のカードを${d.cp}枚複製`);if(d.pw==='dl')s.push(`パワー:毎ターン敵に${d.v}ダメージ`);if(d.pw==='cr')s.push(`パワー:クリティカル率+${d.v}%`);if(d.pw==='ev')s.push(`パワー:攻撃を${d.v}%で回避`);if(d.pw==='ic')s.push(`パワー:攻撃時の凍結率+${d.v}%`);if(d.cr)s.push(`クリティカル率+${d.cr}%`);if(d.lo)s.push(`敵HP半分以下なら+${d.lo}`);if(d.sa)s.push(`敵の攻撃力-${d.sa}`);if(d.fp&&!d.coin)s.push(`${d.fp}%で凍結`);if(d.fz2)s.push('敵を2ターン凍結');if(d.enl&&!d.coin)s.push(`次のターン霊力-${d.enl}`);if(d.rr)s.push('敵の次の行動をランダムに変更');if(d.iw)s.push('このターン攻撃してきた敵を50%で凍結');if(d.rf)s.push('敵の攻撃を1回跳ね返す');if(d.dn)s.push('次のターン引く枚数-1');if(d.rp&&!d.dd)s.push(`HP${d.rp}%以下なら即死(ボス除く)`);if(d.ex)s.push('消滅');if(d.tw)s.push('戦闘中ランダムな武器を得る');if(d.bm)s.push('以後ブロック獲得-1');if(d.look)s.push(`山札上${d.look}枚から1枚を手札へ`);if(d.dc)s.push('手札1枚を捨てる');if(d.coin)s.push(`コイン 表:${d.gw?'お賽銭+'+d.gw:''}${d.fp?'敵を凍結':''} 裏:${d.hl?'HP-'+d.hl:''}${d.enl?'次のターン霊力-'+d.enl:''}`);if(d.dd)s.push(`引いた時発動:HP${d.rp}%以下の敵(ボス除く)を即死、いなければHP-${d.fh}`);if(d.pw==='fb')s.push(`パワー:火カードを使うたび敵全体に${d.v}ダメージ`);if(d.pw==='fi')s.push(`パワー:凍結中の敵へのダメージ+${d.v}`);if(d.pw==='pd')s.push('パワー:毒5以上の敵を攻撃すると毒が倍');if(d.pw==='sd')s.push(`パワー:星カードを使うたび${d.v}枚引く`);if(d.pw==='bk')s.push(`パワー:ブロック10以上で攻撃力+${d.v}`);if(d.fza)s.push('全ての敵を1ターン凍結');if(d.gz)s.push(`グレイズ+${d.gz}`);if(d.bmb)s.push('ボム+1');if(d.ua2)s.push('戦闘中、全てのカードを強化');if(d.bka)s.push('敵の次の攻撃の合計ダメージ分のブロックを得る');if(d.bkn)s.push(`敵が攻撃を予定しているなら、ブロック+${d.bkn}`);if(d.bnd)s.push(`対象の次の行動が攻撃でなければ、+${d.bnd}ダメージ`);if(d.kh)s.push(`ランダムな敵に${d.kl}〜${d.kx}ダメージ×${d.kh}`);if(d.rra)s.push('全ての敵の次の行動をランダムに変える');if(d.z0)s.push(`手札のコスト0のカード1枚につき+${d.z0}ダメージ`);if(d.lkd)s.push(`山札の上${d.lkd}枚から1枚を手札に加え、残りは捨札へ`);if(d.pap)s.push('対象の敵の直前の行動をコピーした「号外」を手札に加える（コスト0）');if(d.gaz)s.push(d.gaz===1?`敵に${d.nv}ダメージ（敵の直前の攻撃と同じ）`:d.gaz===2?`ブロック+${d.nv}（敵の直前の防御と同じ）`:`この戦闘中、攻撃力+${d.nv}（敵の直前の強化と同じ）`);if(d.ntd)s.push('対象の敵の攻撃力と同じダメージを与える');if(d.stx)s.push(`対象の敵の攻撃力を永続で-${d.stx}`);if(d.pw==='wlf')s.push(`パワー:ブロックを得るたび、敵が攻撃を予定していれば追加でブロック+${d.v}`);if(d.pw==='zc')s.push(`パワー:毎ターン、さらに手札のランダムな${d.v}枚が0コストになる`);if(d.pw==='dr')s.push(`パワー:毎ターン引く枚数+${d.v}`);if(d.pw==='tei')s.push(`パワー:毎ターン開始時、各敵の行動を${d.v}%の強さでコピーして実行（攻撃→その敵にダメージ／防御→ブロック／強化→攻撃+1）`);if(d.mkb)s.push(`死亡（復活）1回につきブロック+${d.mkb}`);if(d.fbo)s.push(`凍結中の敵全てに${d.fbo}ダメージ`);if(d.fzb)s.push(`凍結中の敵1体につきブロック+${d.fzb}`);if(d.pxk)s.push(`毒${d.pxk}以上の敵を即死させる（ボス除く）`);if(d.mir)s.push(`ランダムな奇跡を${d.mir}回起こす（3枚引く／霊力+2／ブロック12／全体10ダメージ／HP8回復）`);if(d.nh)s.push(`次に使う攻撃のヒット数+${d.nh}`);if(d.pw==='nf')s.push(`パワー:毎ターン開始時、全ての敵に毒${d.v}`);if(d.vio)s.push(`山札からランダムな攻撃を${d.vio}枚手札に加える`);if(d.scs)s.push(`山札から${d.scs==='a'?'攻撃':'スキル'}を1枚選んで手札に加える`);if(d.pur)s.push(`手札から${d.pur}枚を選んで消滅させる${d.pdr?`（その後${d.pdr}枚引く）`:''}`);if(d.dis)s.push('ランダムな3枚から1枚を選び、このターン0コストで手札に加える');if(d.mad)s.push('手札のランダムな1枚が、戦闘中ずっと0コストになる');if(d.enl2)s.push(`手札の全カードのコストを1にする（${d.enl2>1?'戦闘中ずっと':'このターン'}）`);if(d.tlk)s.push(`${d.tlk}ターン後、全ての敵に${d.tld}ダメージ`);if(d.dpc)s.push('山札の枚数と同じダメージ');if(d.inn)s.push('最初の手札に必ず来る');if(d.pw==='sad')s.push(`パワー:敵に毒・凍結・攻撃低下を与えるたび、その敵に${d.v}ダメージ`);if(d.pw==='en')s.push(`パワー:毎ターン霊力+${d.v}、引く枚数-1`);if(d.tc)s.push(`捨札の${TG[d.tc]}カード1枚につき${d.tm}ダメージ`);if(d.gd){const _a=(typeof G!=='undefined'&&G&&G.gold>=0)?`(現在${Math.min(d.gm||999,Math.floor(G.gold/d.gd))})`:'';s.push(`お賽銭${d.gd}につき1ダメージ（上限${d.gm||'なし'}）${_a}`)}if(d.fb)s.push(`凍結中の敵に+${d.fb}`);if(d.fz1)s.push('敵1体を1ターン凍結');if(d.pdb)s.push('敵1体の毒を倍にする');if(d.rw)s.push(`HPを${d.rw}ターン前の値まで戻す`);if(d.ls)s.push(`与ダメージの${d.ls*100}%回復`);if(d.up1)s.push('手札1枚をランダムに強化');if(d.hot)s.push(`毎ターン開始HP3回復(${d.hot}ターン)`);if(d.rt)s.push('保持');if(d.sr)s.push(`山札から${TG[d.sr]}カードを1枚手札へ`);if(d.gs)s.push(`お賽銭${d.gs}で${d.gdr}枚引く`);if(d.rcl)s.push('捨札からランダム1枚を手札へ');if(d.nb)s.push('このターン敵の攻撃を全て無効');if(d.dbf)s.push('敵の強化を消す');if(d.cp2)s.push('毒を治す');if(d.pc)s.push(`敵の現HPの${d.pc*100}%を削る(ボス半減)`);if(d.wd)s.push('曜日で効果変化 日:HP5 月:凍結50% 火:火8 水:ブロック8 木:2枚引く 金:霊力+1 土:全体6');if(d.bd2)s.push('手札と捨札を入れ替える');if(d.pq)s.push(`人形ダメージ×${d.pq}を追加`);if(d.cc)s.push(`コンボ数×${d.cc}を追加`);if(d.bt)s.push('残りは山札の下へ');if(d.cur)s.push(({2:'後悔:使用不可。ターン終了時に手札にあると、手札の枚数だけHP-1',3:'痛み:使用不可。手札にある間、他のカードを使うたびHP-1',4:'腐敗:使用不可。ターン終了時に手札にあるとHP-2',5:'蝕み:使用不可。ターン終了時に手札にあると自分に毒+2',6:'恥辱:使用不可。ターン終了時に手札にあるとブロック-5',7:'凡庸:使用不可。手札にある間、1ターンに使えるカードは3枚まで'})[d.cur]||'呢い:使用不可');if(d.pw==='sh')s.push(`パワー:敵を倒すたび霊力+${d.v}`);if(d.psa)s.push(`全ての敵に毒${d.psa}`);if(d.md)s.push(`対象に狂気+${d.md}`);if(d.ma)s.push(`全ての敵に狂気+${d.ma}`);if(d.mc)s.push(`対象の狂気×${d.mc}のダメージを与え、狂気を消す`);if(d.pw==='mdp')s.push(`パワー:狂気を与えるたび+${d.v}`);if(d.pil)s.push(`御柱+${d.pil}`);if(d.pm)s.push(`御柱1本につき+${d.pm}ダメージ`);if(d.pb)s.push(`御柱1本につきブロック+${d.pb}`);if(d.pc3)s.push(`御柱を全て消費し、1本につき${d.pc3}ダメージ`);if(d.cs)s.push(`山札に呪いを${d.cs}枚加える`);if(d.cd)s.push(`戦闘中の呪い1枚につき+${d.cd}ダメージ`);if(d.cb)s.push(`手札の呪い1枚につきブロック+${d.cb}`);if(d.cx)s.push('手札の呪いを全て消滅させる');if(d.pw==='kpl')s.push(`パワー:毎ターン開始時御柱+${d.v}`);if(d.pw==='sup')s.push(`パワー:毎ターン開始時、呪い1枚につきブロック+${d.v}`);if(d.ml)s.push(`最大HPを${d.ml}減らす`);if(d.bst)s.push(`次のスキル（ダメージのないカード）を${d.bst}回発動`);if(d.bx)s.push('現在のブロックを2倍にする');if(d.lb)s.push('攻撃力（パワー）を2倍にする');if(d.rcu)s.push('捨札からランダム1枚を無料で使い、消滅させる');if(d.hvc)s.push('山札の一番上のカードを無料で使い、消滅させる');({bar:'パワー:ブロックがターン開始時に消えなくなる',jug:`パワー:ブロックを得るたび、ランダムな敵に${d.v}ダメージ`,may:'パワー:毎ターン開始時、山札の一番上のカードを無料で使う',ech:'パワー:毎ターン最初に使うカードを2回発動する',fnp:`パワー:カードが消滅するたびブロック+${d.v}`,dke:`パワー:カードが消滅するたび${d.v}枚引く`,evo:`パワー:呪いを引くたび${d.v}枚引く`,pan:`パワー:1ターンに5枚目のカードを使うたび、全ての敵に${d.v}ダメージ`,wlp:`パワー:ターン終了時、手札から${d.v}枚を持ち越す（コストの高い順）`,rup:`パワー:HPを失うカードを使うたび、攻撃+${d.v}`})[d.pw]&&s.push(({bar:'パワー:ブロックがターン開始時に消えなくなる',jug:`パワー:ブロックを得るたび、ランダムな敵に${d.v}ダメージ`,may:'パワー:毎ターン開始時、山札の一番上のカードを無料で使う',ech:'パワー:毎ターン最初に使うカードを2回発動する',fnp:`パワー:カードが消滅するたびブロック+${d.v}`,dke:`パワー:カードが消滅するたび${d.v}枚引く`,evo:`パワー:呪いを引くたび${d.v}枚引く`,pan:`パワー:1ターンに5枚目のカードを使うたび、全ての敵に${d.v}ダメージ`,wlp:`パワー:ターン終了時、手札から${d.v}枚を持ち越す（コストの高い順）`,rup:`パワー:HPを失うカードを使うたび、攻撃+${d.v}`})[d.pw]);if(d.ld)s.push(`最大HPが減っていたら、さらに+${d.ld}ダメージ`);if(d.ldr)s.push(`最大HPが減っていたら、${d.ldr}枚引く`);if(d.mr)s.push(`最大HPを${d.mr}回復（元の最大HPまで）`);if(d.kmh)s.push(`このカードで倒すと最大HP+${d.kmh}`);if(d.rv)s.push('この戦闘中、1回だけ復活できる（復活時：最大HP-25%、HPは新しい最大HPの50%）');return s.join('、')};
+const cs=o=>{const c=C[o.id]||C.bz,d={...c.d,...(o.up?c.u:{}),...(o.nv!==undefined?{nv:o.nv}:{}),...(o.rtm?{rt:1}:{}),...(c.d.gro?{bgv:o.bg||0}:{})};const cost=o.cz!==undefined?o.cz:o.up&&c.u.c!==undefined?c.u.c:c.c;delete d.c;return{n:c.n+(o.up?'+':''),cost,d,ch:c.ch||''}};
+const desc=d=>{const s=[];if(d.dmg)s.push(`${d.dmg}ダメージ${d.hits?'×'+d.hits:''}${d.all?'(全体)':''}${d.rnd?'(ランダム)':''}${d.splash?'+他に'+d.splash:''}${d.pierce?'(貫通)':''}`);if(d.blk)s.push(`ブロック+${d.blk}`);if(d.draw)s.push(`${d.draw}枚引く`);if(d.heal)s.push(`HP${d.heal}回復`);if(d.gold)s.push(`お賽銭+${d.gold}`);if(d.evade)s.push('次の攻撃を回避');if(d.add)s.push(`ランダムなカード${d.add}枚を手札へ`);if(d.pw==='atk')s.push(`パワー:攻撃+${d.v}`);if(d.pw==='fire')s.push(`パワー:火属性+${d.v*100}%`);if(d.pw==='tb')s.push(`パワー:毎ターン開始時ブロック+${d.v}`);if(d.pw==='dr')s.push(`パワー:毎ターン${d.v}枚多く引く`);if(d.pw==='rg')s.push(`パワー:毎ターン開始時HP${d.v}回復`);if(d.hs)s.push(`手札1枚につき${d.hs}ダメージ`);if(d.ds)s.push(`捨札1枚につき${d.ds}ダメージ`);if(d.bd)s.push('現在のブロック分のダメージ');if(d.wk)s.push(`${d.wka?'全ての敵':'敵1体'}の攻撃-3(${d.wk}ターン)`);if(d.frz)s.push('敵を凍結');if(d.psn)s.push(`敵に毒${d.psn}`);if(d.en)s.push(`霊力+${d.en}`);if(d.hp)s.push(`HP-${d.hp}`);if(d.nx)s.push('次の攻撃のダメージ2倍');if(d.ref)s.push('手札を全て捨てて5枚引く');if(d.upall)s.push('手札を全て強化(戦闘中)');if(d.cp)s.push(`手札のカードを${d.cp}枚複製`);if(d.pw==='dl')s.push(`パワー:毎ターン敵に${d.v}ダメージ`);if(d.pw==='cr')s.push(`パワー:クリティカル率+${d.v}%`);if(d.pw==='ev')s.push(`パワー:攻撃を${d.v}%で回避`);if(d.pw==='ic')s.push(`パワー:攻撃時の凍結率+${d.v}%`);if(d.cr)s.push(`クリティカル率+${d.cr}%`);if(d.lo)s.push(`敵HP半分以下なら+${d.lo}`);if(d.sa)s.push(`敵の攻撃力-${d.sa}`);if(d.fp&&!d.coin)s.push(`${d.fp}%で凍結`);if(d.fz2)s.push('敵を2ターン凍結');if(d.enl&&!d.coin)s.push(`次のターン霊力-${d.enl}`);if(d.rr)s.push('敵の次の行動をランダムに変更');if(d.iw)s.push('このターン攻撃してきた敵を50%で凍結');if(d.rf)s.push('敵の攻撃を1回跳ね返す');if(d.dn)s.push('次のターン引く枚数-1');if(d.rp&&!d.dd)s.push(`HP${d.rp}%以下なら即死(ボス除く)`);if(d.ex)s.push('消滅');if(d.tw)s.push('戦闘中ランダムな武器を得る');if(d.bm)s.push('以後ブロック獲得-1');if(d.look)s.push(`山札上${d.look}枚から1枚を手札へ`);if(d.dc)s.push('手札1枚を捨てる');if(d.coin)s.push(`コイン 表:${d.gw?'お賽銭+'+d.gw:''}${d.fp?'敵を凍結':''} 裏:${d.hl?'HP-'+d.hl:''}${d.enl?'次のターン霊力-'+d.enl:''}`);if(d.dd)s.push(`引いた時発動:HP${d.rp}%以下の敵(ボス除く)を即死、いなければHP-${d.fh}`);if(d.pw==='fb')s.push(`パワー:火カードを使うたび敵全体に${d.v}ダメージ`);if(d.pw==='fi')s.push(`パワー:凍結中の敵へのダメージ+${d.v}`);if(d.pw==='pd')s.push('パワー:毒5以上の敵を攻撃すると毒が倍');if(d.pw==='sd')s.push(`パワー:星カードを使うたび${d.v}枚引く`);if(d.pw==='bk')s.push(`パワー:ブロック10以上で攻撃力+${d.v}`);if(d.fza)s.push('全ての敵を1ターン凍結');if(d.gz)s.push(`グレイズ+${d.gz}`);if(d.bmb)s.push('ボム+1');if(d.ua2)s.push('戦闘中、全てのカードを強化');if(d.nta)s.push(`攻撃を予定していない敵全てに${d.nta}ダメージ`);if(d.bke)s.push(`攻撃を予定している敵1体につき、ブロック+${d.bke}`);if(d.bkf)s.push(`敵の現在と先の行動に含まれる攻撃1回につきブロック+${d.bkf}（最大${d.bkc}）`);if(d.rta)s.push('このターン、手札のカードを全て保持する');if(d.evn)s.push('敵が攻撃を予定している数だけ、回避を得る');if(d.gro)s.push(`保持するたび+${d.gro}ダメージ（現在+${d.bgv||0}）`);if(d.adv)s.push('対象の敵の行動を1手進める（現在の行動を飛ばす）');if(d.pw==='see')s.push(`パワー:千里眼の範囲+${d.v}手`);if(d.rcz)s.push('手札の各カードのコストを、0〜2のランダムな値まで下げる（このターン）');if(d.pw==='z0p')s.push(`パワー:コスト0のカードを使うたび、ランダムな敵に${d.v}ダメージ`);if(d.rdc)s.push('捨札からランダムな1枚を手札に加え、このターン0コストにする');if(d.nbl)s.push('このターン、敵の攻撃を全て無効化する');if(d.rpf)s.push(`手札のランダムなカードを${d.rpf}枚、コストを払わずに使う`);if(d.z0d)s.push(`山札からコスト0のカードを最大${d.z0d}枚、手札に加える`);if(d.exb)s.push(`このターンに消滅したカード1枚につき+${d.exb}ダメージ`);if(d.drd)s.push(`このターンに引いたカード1枚につき、全ての敵に${d.drd}ダメージ`);if(d.rdr)s.push('手札を全て捨て、同じ枚数引く');if(d.nd)s.push(`次のターン開始時、さらに${d.nd}枚引く`);if(d.sbk)s.push('全ての敵のブロックを0にする');if(d.pw==='dbk')s.push(`パワー:ターン中にカードを引くたび、ブロック+${d.v}`);if(d.hsz)s.push(`手札1枚につき+${d.hsz}ダメージ`);if(d.pw==='rdp')s.push('パワー:毎ターン開始時、手札を全て捨てて同じ枚数引き直す');if(d.nul)s.push('対象の敵の行動をこのターン無効化する');if(d.ngs)s.push(`対象の攻撃力が下がっている分、1につき+${d.ngs}ダメージ`);if(d.cpy)s.push('直前に使ったカード（パワー以外）のコピーを手札に加える（コスト0・このターンのみ）');if(d.pw==='orn')s.push(`パワー:ターン終了時、ランダムな敵に${d.v}ダメージ`);if(d.pw==='srd')s.push(`パワー:読心を強化（攻撃予定の敵1体につきブロック+${d.v}、強化予定の敵1体につき攻撃+1を追加）`);if(d.dbn)s.push('対象のデバフ（毒・弱体・凍結・攻撃力低下）1種類につき1枚引く');if(d.dbb)s.push(`対象がデバフ状態なら、+${d.dbb}ダメージ`);if(d.pw==='pet')s.push(`パワー:毎ターン開始時、手札に「ペットの突撃」を${d.v}枚加える`);if(d.bka)s.push(`敵の次の攻撃の合計ダメージ分のブロックを得る${d.bkc?`（最大${d.bkc}）`:''}`);if(d.bkn)s.push(`敵が攻撃を予定しているなら、ブロック+${d.bkn}`);if(d.bnd)s.push(`対象の次の行動が攻撃でなければ、+${d.bnd}ダメージ`);if(d.kh)s.push(`ランダムな敵に${d.kl}〜${d.kx}ダメージ×${d.kh}`);if(d.rra)s.push('全ての敵の次の行動をランダムに変える');if(d.z0)s.push(`手札のコスト0のカード1枚につき+${d.z0}ダメージ`);if(d.lkd)s.push(`山札の上${d.lkd}枚から1枚を手札に加え、残りは捨札へ`);if(d.pap)s.push('対象の敵の直前の行動をコピーした「号外」を手札に加える（コスト0）');if(d.gaz)s.push(d.gaz===1?`敵に${d.nv}ダメージ（敵の直前の攻撃と同じ）`:d.gaz===2?`ブロック+${d.nv}（敵の直前の防御と同じ）`:`この戦闘中、攻撃力+${d.nv}（敵の直前の強化と同じ）`);if(d.ntd)s.push('対象の敵の攻撃力と同じダメージを与える');if(d.stx)s.push(`対象の敵の攻撃力を永続で-${d.stx}`);if(d.pw==='wlf')s.push(`パワー:ブロックを得るたび、敵が攻撃を予定していれば追加でブロック+${d.v}`);if(d.pw==='zc')s.push(`パワー:毎ターン、さらに手札のランダムな${d.v}枚が0コストになる`);if(d.pw==='dr')s.push(`パワー:毎ターン引く枚数+${d.v}`);if(d.pw==='tei')s.push(`パワー:毎ターン開始時、各敵の行動を${d.v}%の強さでコピーして実行（攻撃→その敵にダメージ／防御→ブロック／強化→攻撃+1）`);if(d.mkb)s.push(`死亡（復活）1回につきブロック+${d.mkb}`);if(d.fbo)s.push(`凍結中の敵全てに${d.fbo}ダメージ`);if(d.fzb)s.push(`凍結中の敵1体につきブロック+${d.fzb}`);if(d.pxk)s.push(`毒${d.pxk}以上の敵を即死させる（ボス除く）`);if(d.mir)s.push(`ランダムな奇跡を${d.mir}回起こす（3枚引く／霊力+2／ブロック12／全体10ダメージ／HP8回復）`);if(d.nh)s.push(`次に使う攻撃のヒット数+${d.nh}`);if(d.pw==='nf')s.push(`パワー:毎ターン開始時、全ての敵に毒${d.v}`);if(d.vio)s.push(`山札からランダムな攻撃を${d.vio}枚手札に加える`);if(d.scs)s.push(`山札から${d.scs==='a'?'攻撃':'スキル'}を1枚選んで手札に加える`);if(d.pur)s.push(`手札から${d.pur}枚を選んで消滅させる${d.pdr?`（その後${d.pdr}枚引く）`:''}`);if(d.dis)s.push('ランダムな3枚から1枚を選び、このターン0コストで手札に加える');if(d.mad)s.push('手札のランダムな1枚が、戦闘中ずっと0コストになる');if(d.enl2)s.push(`手札の全カードのコストを1にする（${d.enl2>1?'戦闘中ずっと':'このターン'}）`);if(d.tlk)s.push(`${d.tlk}ターン後、全ての敵に${d.tld}ダメージ`);if(d.dpc)s.push('山札の枚数と同じダメージ');if(d.inn)s.push('最初の手札に必ず来る');if(d.pw==='sad')s.push(`パワー:敵に毒・凍結・攻撃低下を与えるたび、その敵に${d.v}ダメージ`);if(d.pw==='en')s.push(`パワー:毎ターン霊力+${d.v}、引く枚数-1`);if(d.tc)s.push(`捨札の${TG[d.tc]}カード1枚につき${d.tm}ダメージ`);if(d.gd){const _a=(typeof G!=='undefined'&&G&&G.gold>=0)?`(現在${Math.min(d.gm||999,Math.floor(G.gold/d.gd))})`:'';s.push(`お賽銭${d.gd}につき1ダメージ（上限${d.gm||'なし'}）${_a}`)}if(d.fb)s.push(`凍結中の敵に+${d.fb}`);if(d.fz1)s.push('敵1体を1ターン凍結');if(d.pdb)s.push('敵1体の毒を倍にする');if(d.rw)s.push(`HPを${d.rw}ターン前の値まで戻す`);if(d.ls)s.push(`与ダメージの${d.ls*100}%回復`);if(d.up1)s.push('手札1枚をランダムに強化');if(d.hot)s.push(`毎ターン開始HP3回復(${d.hot}ターン)`);if(d.rt)s.push('保持');if(d.sr)s.push(`山札から${TG[d.sr]}カードを1枚手札へ`);if(d.gs)s.push(`お賽銭${d.gs}で${d.gdr}枚引く`);if(d.rcl)s.push('捨札からランダム1枚を手札へ');if(d.nb)s.push('このターン敵の攻撃を全て無効');if(d.dbf)s.push('敵の強化を消す');if(d.cp2)s.push('毒を治す');if(d.pc)s.push(`敵の現HPの${d.pc*100}%を削る(ボス半減)`);if(d.wd)s.push('曜日で効果変化 日:HP5 月:凍結50% 火:火8 水:ブロック8 木:2枚引く 金:霊力+1 土:全体6');if(d.bd2)s.push('手札と捨札を入れ替える');if(d.pq)s.push(`人形ダメージ×${d.pq}を追加`);if(d.cc)s.push(`コンボ数×${d.cc}を追加`);if(d.bt)s.push('残りは山札の下へ');if(d.cur)s.push(({2:'後悔:使用不可。ターン終了時に手札にあると、手札の枚数だけHP-1',3:'痛み:使用不可。手札にある間、他のカードを使うたびHP-1',4:'腐敗:使用不可。ターン終了時に手札にあるとHP-2',5:'蝕み:使用不可。ターン終了時に手札にあると自分に毒+2',6:'恥辱:使用不可。ターン終了時に手札にあるとブロック-5',7:'凡庸:使用不可。手札にある間、1ターンに使えるカードは3枚まで'})[d.cur]||'呢い:使用不可');if(d.pw==='sh')s.push(`パワー:敵を倒すたび霊力+${d.v}`);if(d.psa)s.push(`全ての敵に毒${d.psa}`);if(d.md)s.push(`対象に狂気+${d.md}`);if(d.ma)s.push(`全ての敵に狂気+${d.ma}`);if(d.mc)s.push(`対象の狂気×${d.mc}のダメージを与え、狂気を消す`);if(d.pw==='mdp')s.push(`パワー:狂気を与えるたび+${d.v}`);if(d.pil)s.push(`御柱+${d.pil}`);if(d.pm)s.push(`御柱1本につき+${d.pm}ダメージ`);if(d.pb)s.push(`御柱1本につきブロック+${d.pb}`);if(d.pc3)s.push(`御柱を全て消費し、1本につき${d.pc3}ダメージ`);if(d.cs)s.push(`山札に呪いを${d.cs}枚加える`);if(d.cd)s.push(`戦闘中の呪い1枚につき+${d.cd}ダメージ`);if(d.cb)s.push(`手札の呪い1枚につきブロック+${d.cb}`);if(d.cx)s.push('手札の呪いを全て消滅させる');if(d.pw==='kpl')s.push(`パワー:毎ターン開始時御柱+${d.v}`);if(d.pw==='sup')s.push(`パワー:毎ターン開始時、呪い1枚につきブロック+${d.v}`);if(d.ml)s.push(`最大HPを${d.ml}減らす`);if(d.bst)s.push(`次のスキル（ダメージのないカード）を${d.bst}回発動`);if(d.bx)s.push('現在のブロックを2倍にする');if(d.lb)s.push('攻撃力（パワー）を2倍にする');if(d.rcu)s.push('捨札からランダム1枚を無料で使い、消滅させる');if(d.hvc)s.push('山札の一番上のカードを無料で使い、消滅させる');({bar:'パワー:ブロックがターン開始時に消えなくなる',jug:`パワー:ブロックを得るたび、ランダムな敵に${d.v}ダメージ`,may:'パワー:毎ターン開始時、山札の一番上のカードを無料で使う',ech:'パワー:毎ターン最初に使うカードを2回発動する',fnp:`パワー:カードが消滅するたびブロック+${d.v}`,dke:`パワー:カードが消滅するたび${d.v}枚引く`,evo:`パワー:呪いを引くたび${d.v}枚引く`,pan:`パワー:1ターンに5枚目のカードを使うたび、全ての敵に${d.v}ダメージ`,wlp:`パワー:ターン終了時、手札から${d.v}枚を持ち越す（コストの高い順）`,rup:`パワー:HPを失うカードを使うたび、攻撃+${d.v}`})[d.pw]&&s.push(({bar:'パワー:ブロックがターン開始時に消えなくなる',jug:`パワー:ブロックを得るたび、ランダムな敵に${d.v}ダメージ`,may:'パワー:毎ターン開始時、山札の一番上のカードを無料で使う',ech:'パワー:毎ターン最初に使うカードを2回発動する',fnp:`パワー:カードが消滅するたびブロック+${d.v}`,dke:`パワー:カードが消滅するたび${d.v}枚引く`,evo:`パワー:呪いを引くたび${d.v}枚引く`,pan:`パワー:1ターンに5枚目のカードを使うたび、全ての敵に${d.v}ダメージ`,wlp:`パワー:ターン終了時、手札から${d.v}枚を持ち越す（コストの高い順）`,rup:`パワー:HPを失うカードを使うたび、攻撃+${d.v}`})[d.pw]);if(d.ld)s.push(`最大HPが減っていたら、さらに+${d.ld}ダメージ`);if(d.ldr)s.push(`最大HPが減っていたら、${d.ldr}枚引く`);if(d.mr)s.push(`最大HPを${d.mr}回復（元の最大HPまで）`);if(d.kmh)s.push(`このカードで倒すと最大HP+${d.kmh}`);if(d.rv)s.push('この戦闘中、1回だけ復活できる（復活時：最大HP-25%、HPは新しい最大HPの50%）');return s.join('、')};
 const KWH={'消滅':['ex','使うとこの戦闘中は山札に戻らない'],'保持':['rt','ターン終了時も手札に残る']};
 const kwBadge=s=>s.split('、').filter(g=>KWH[g]).map(g=>`<b class="kw ${KWH[g][0]}" title="${KWH[g][1]}">${g}</b>`).join('');
 const kwText=s=>s.split('、').filter(g=>!KWH[g]).join('、');
@@ -315,7 +315,7 @@ drawN(Math.max(1,5+(has('br')?1:0)+(has('pa')?1:0)+(B.pw.dr||0)-B.dn));B.dn=0;
 if(G.hp<=0)return over(false);if(!alive().length)return win();mirCheck();render()}
 function play(i){if(B.pk)return;const o=B.hand[i],c=cs(o),d=c.d;if(B.en<c.cost)return;B.en-=c.cost;B.hand.splice(i,1);if(!o.g&&!d.pw&&!d.ex)B.disc.push(o);
 if(d.hp){G.hp-=d.hp;if(G.hp<=0)return over(false)}
-B.dd=0;B.es.forEach(e=>e.h=0);B.sp0=B.es.map(e=>[e.p||0,e.frz||0,e.wk||0]);let kd=0,atk=0;if(d.rp&&!d.dd&&alive().length){const e=tgt();if(!e.bs&&e.hp<=e.m*d.rp/100){e.hp=0;kd=1;B.log='即死'}}
+B.dd=0;B.es.forEach(e=>e.h=0);B.sp0=B.es.map(e=>[e.p||0,e.frz||0,e.wk||0]);if(d.sbk)alive().forEach(e=>{e.blk=0});let kd=0,atk=0;if(d.rp&&!d.dd&&alive().length){const e=tgt();if(!e.bs&&e.hp<=e.m*d.rp/100){e.hp=0;kd=1;B.log='即死'}}
 if(d.dmg&&!kd){atk=1;for(let h=0;h<(d.hits||1)+(has('gohei')&&d.hits?1:0)+(B.nh||0);h++){const al=alive();if(!al.length)break;const ts=(d.all||has('gu'))?[...al]:[d.rnd?pick(al):tgt()];
 if(!d.all&&!d.rnd&&!has('gu')&&has('on')&&R(2)){const x=al.filter(e=>e!==ts[0]);if(x.length)ts.push(pick(x))}
 ts.forEach(e=>hit(e,calc(o.id,d)+(d.lo&&e.hp<=e.m/2?d.lo:0)+(d.fb&&e.frz?d.fb:0),d.pierce));
@@ -324,7 +324,7 @@ if(d.sa)alive().forEach(e=>e.str-=d.sa)}
 if(d.blk)B.blk+=Math.max(0,d.blk-(B.pw.bm||0));if(d.heal)heal(d.heal);if(d.mkb)B.blk+=(G.mka||0)*d.mkb;if(d.gold)G.gold+=d.gold;if(d.evade)B.evade++;
 if(d.bm)B.pw.bm=(B.pw.bm||0)+d.bm;if(d.iw)B.iw=1;if(d.rf)B.rf++;if(d.dn)B.dn+=d.dn;
 if(d.en)B.en+=d.en;if(d.nx)B.nx=2;
-const ex=(d.hs?B.hand.length*d.hs:0)+(d.ds?B.disc.length*d.ds:0)+(d.bd?B.blk:0)+(d.tc?B.disc.filter(o=>TAG[o.id]===d.tc).length*d.tm:0)+(d.gd?Math.min(d.gm||999,Math.floor(G.gold/d.gd)):0)+(d.pq?(B.pw.dl||0)*d.pq:0)+(d.cc?(B.ca||0)*d.cc:0)+(d.dpc?B.draw.length:0)+(d.z0?B.hand.filter(q=>cs(q).cost===0).length*d.z0:0)+(d.bnd&&tgt()&&nxtM(tgt())[0]!=='a'?d.bnd:0);
+const ex=(d.hs?B.hand.length*d.hs:0)+(d.ds?B.disc.length*d.ds:0)+(d.bd?B.blk:0)+(d.tc?B.disc.filter(o=>TAG[o.id]===d.tc).length*d.tm:0)+(d.gd?Math.min(d.gm||999,Math.floor(G.gold/d.gd)):0)+(d.pq?(B.pw.dl||0)*d.pq:0)+(d.cc?(B.ca||0)*d.cc:0)+(d.dpc?B.draw.length:0)+(d.z0?B.hand.filter(q=>cs(q).cost===0).length*d.z0:0)+(d.bnd&&tgt()&&nxtM(tgt())[0]!=='a'?d.bnd:0)+(d.gro?(o.bg||0):0)+(d.exb?(B.exc||0)*d.exb:0)+(d.hsz?B.hand.length*d.hsz:0)+(d.ngs&&tgt()?Math.max(0,-(tgt().str||0))*d.ngs:0)+(d.dbb&&tgt()&&dbfN(tgt())>0?d.dbb:0);
 if(ex>0&&alive().length){atk=1;hit(tgt(),calc(o.id,{dmg:ex,fire:d.fire}),0)}
 if(atk&&B.nx&&!d.nx)B.nx=0;
 if(atk&&alive().length)frzTry(tgt(),(has('ice')?15:0)+(B.pw.ic||0));
@@ -358,7 +358,7 @@ if(d.fzb)B.blk+=d.fzb*alive().filter(e=>e.frz).length;
 if(d.pxk)alive().forEach(e=>{if(!e.bs&&(e.p||0)>=d.pxk){e.hp=0;B.log='即死'}});
 if(d.mir){const f=[()=>drawN(3),()=>{B.en+=2},()=>{B.blk+=12},()=>alive().forEach(e=>hit(e,calc(o.id,{dmg:10}),0)),()=>heal(8)];shuf([0,1,2,3,4]).slice(0,d.mir).forEach(i=>{if(alive().length)f[i]()});B.log='奇跡！'}
 if(d.dmg&&B.nh&&!d.nh)B.nh=0;if(d.nh)B.nh=(B.nh||0)+d.nh;
-if(d.bka)B.blk+=alive().reduce((s,e)=>s+atkVal(e,e.i),0);
+if(d.bka)B.blk+=Math.min(d.bkc||999,alive().reduce((s,e)=>s+atkVal(e,e.i),0));
 if(d.bkn&&alive().some(e=>e.i&&e.i[0]==='a'))B.blk+=d.bkn;
 if(d.kh)for(let j=0;j<d.kh&&alive().length;j++)hit(pick(alive()),calc(o.id,{dmg:d.kl+R(d.kx-d.kl+1)}),0);
 if(d.rra)alive().forEach(e=>{e.k=R(e.mv.length);e.i=e.mv[e.k]});
@@ -367,13 +367,33 @@ if(d.pap){const e=tgt(),m=e&&e.lm;if(m){const v=m[0]==='a'?atkVal(e,m):m[1];B.ha
 if(d.gaz){const e=tgt();if(d.gaz===1&&e)hit(e,d.nv,0);else if(d.gaz===2)B.blk+=d.nv;else if(d.gaz===3)B.pw.atk=(B.pw.atk||0)+d.nv}
 if(d.ntd){const e=tgt();if(e)hit(e,calc(o.id,{dmg:nextAtk(e)}),0)}
 if(d.stx){const e=tgt();if(e)e.str=(e.str||0)-d.stx}
-if(has('hdf')&&d.dmg&&!B.hdu){B.hdu=1;drawN(1)}}
+if(has('hdf')&&d.dmg&&!B.hdu){B.hdu=1;drawN(1)}
+if(d.nta)alive().forEach(e=>{if(!e.i||e.i[0]!=='a')hit(e,calc(o.id,{dmg:d.nta}),0)});
+if(d.bkf){let n=0;const rg=SEE+(B.pw.see||0);alive().forEach(e=>{if(!e.mv)return;for(let k=0;k<=rg;k++){const m=nxtM(e,k);if(m&&m[0]==='a')n++}});B.blk+=Math.min(d.bkc||99,n*d.bkf)}
+if(d.rta)B.hand.forEach(q=>{q.rtm=1});
+if(d.bke)B.blk+=d.bke*alive().filter(e=>e.i&&e.i[0]==='a').length;
+if(d.evn)B.evade=(B.evade||0)+alive().filter(e=>e.i&&e.i[0]==='a').length;
+if(d.gro)o.bg=0;
+if(d.adv){const e=tgt();if(e&&e.mv){e.k++;e.i=e.mv[e.k%e.mv.length]}}
+if(d.rcz)B.hand.forEach(q=>{if(q.cz===undefined||q.tcz){const b=cs({id:q.id,up:q.up}).cost;q.cz=Math.min(b,R(3));q.tcz=1}});
+if(B.pw.z0p&&c.cost===0&&alive().length)hit(pick(alive()),B.pw.z0p,0);
+if(d.rdc){const ds=B.disc.filter(q=>q!==o);if(ds.length){const x=pick(ds);B.disc.splice(B.disc.indexOf(x),1);x.cz=0;x.tcz=1;B.hand.push(x)}}
+if(d.nbl)B.nb=1;
+if(d.rpf)for(let j=0;j<d.rpf&&B.hand.length&&alive().length&&!B.pk;j++){const x=pick(B.hand);B.hand.splice(B.hand.indexOf(x),1);gxFree(x)}
+if(d.z0d){const ix=shuf(B.draw.map((x,n)=>cs(x).cost===0&&!cs(x).d.cur?n:-1).filter(n=>n>=0)).slice(0,d.z0d).sort((a,b)=>b-a);ix.forEach(n=>B.hand.push(B.draw.splice(n,1)[0]))}
+if(d.drd){const n=(B.drn||0)*d.drd;if(n)alive().forEach(e=>hit(e,calc(o.id,{dmg:n}),0))}
+if(d.rdr){const n=B.hand.length;B.disc.push(...B.hand.splice(0));drawN(n)}
+if(d.nd)B.ndr=(B.ndr||0)+d.nd;
+if(d.nul){const e=tgt();if(e)e.i=['d',0]}
+if(d.cpy&&B.lp&&C[B.lp.id]&&!C[B.lp.id].d.pw)B.hand.push({id:B.lp.id,up:B.lp.up,g:1,cz:0,tcz:1});
+if(d.dbn){const e=tgt();if(e)drawN(dbfN(e))}
+if(!d.cpy)B.lp={id:o.id,up:o.up}}
 if(B.pw.pd)alive().forEach(e=>{if(e.h&&e.p>=5)e.p*=2});
 {const f=d.fire||TAG[o.id]==='f',m=G.ch==='pc'?2:1;B.es.forEach(e=>{if(e.hp<=0||!e.h)return;if(f&&e.frz){hit(e,6*m,1);B.log+=' 蒸気！'}if(f&&e.p>0){hit(e,e.p*2*m,1);e.p=0;B.log+=' 爆発！'}if(TAG[o.id]==='i'&&e.p>0){e.p+=(G.ch==='pc'?6:2);B.log+=' 猛毒！'}})}
 if(B.pw.sad&&B.sp0)B.es.forEach((e,j)=>{const q=B.sp0[j];if(q&&e.hp>0&&((e.p||0)>q[0]||(e.frz||0)>q[1]||(e.wk||0)>q[2]))hit(e,B.pw.sad,1)});
 const tg=TAG[o.id];if(tg==='f'&&B.pw.fb)alive().forEach(e=>hit(e,B.pw.fb,0));if(tg==='s'&&B.pw.sd)drawN(B.pw.sd);
 if(!alive().length)return win();if(G.hp<=0)return over(false);render()}
-function pickC(i){const p=B.pk;if(p.m==='n'){B.draw.splice(R(B.draw.length+1),0,{id:p.a[i].id});B.nxc=1;B.pk=null;return endTurn()}if(p.m==='s'){B.hand.push(B.draw.splice(p.ix[i],1)[0]);B.pk=null;return render()}if(p.m==='f'){B.hand.push({id:p.a[i].id,g:1,cz:0,tcz:1});B.pk=null;return render()}if(p.m==='x'){B.hand.splice(i,1);p.n--;if(B.pw.fnp)B.blk+=B.pw.fnp;if(B.pw.dke)drawN(B.pw.dke);dbrH();if(p.n<=0||!B.hand.length){B.pk=null;if(p.dr)drawN(p.dr)}return render()}if(p.m==='l'){const c=p.a[i];B.draw.splice(B.draw.length-p.a.length+i,1);B.hand.push(c);if(p.ds&&p.a.length>1){const r=B.draw.splice(B.draw.length-(p.a.length-1),p.a.length-1);B.disc.push(...r)}if(p.bt&&p.a.length>1){const r=B.draw.splice(B.draw.length-(p.a.length-1),p.a.length-1);B.draw.unshift(...r)}}else{const x=B.hand.splice(i,1)[0];if(!x.g)B.disc.push(x)}B.pk=null;render()}
+function pickC(i){const p=B.pk;if(p.m==='n'){B.draw.splice(R(B.draw.length+1),0,{id:p.a[i].id});B.nxc=1;B.pk=null;return endTurn()}if(p.m==='s'){const j=B.draw.indexOf(p.a[i]);if(j>=0)B.hand.push(B.draw.splice(j,1)[0]);B.pk=null;return render()}if(p.m==='f'){B.hand.push({id:p.a[i].id,g:1,cz:0,tcz:1});B.pk=null;return render()}if(p.m==='x'){B.hand.splice(i,1);p.n--;if(B.pw.fnp)B.blk+=B.pw.fnp;if(B.pw.dke)drawN(B.pw.dke);B.exc=(B.exc||0)+1;dbrH();if(p.n<=0||!B.hand.length){B.pk=null;if(p.dr)drawN(p.dr)}return render()}if(p.m==='l'){const c=p.a[i];B.draw.splice(B.draw.length-p.a.length+i,1);B.hand.push(c);if(p.ds&&p.a.length>1){const r=B.draw.splice(B.draw.length-(p.a.length-1),p.a.length-1);B.disc.push(...r)}if(p.bt&&p.a.length>1){const r=B.draw.splice(B.draw.length-(p.a.length-1),p.a.length-1);B.draw.unshift(...r)}}else{const x=B.hand.splice(i,1)[0];if(!x.g)B.disc.push(x)}B.pk=null;render()}
 function endTurn(){if(B.pk)return;const kp=B.hand.filter(o=>cs(o).d.rt);B.hand.filter(o=>!o.g&&!cs(o).d.rt).forEach(o=>B.disc.push(o));B.hand=kp;const log=[];
 for(const e of alive()){if(e.hp<=0)continue;if(e.p){e.hp-=e.p;e.p--;if(e.hp<=0)continue}
 if(e.fi&&!e.frz)e.fi--;
@@ -430,7 +450,7 @@ E.ルーミア.sp={at:.5,n:'闇符「ディマーケイション」',mv:[['a',6,
 E.妖夢.sp={at:.5,n:'人鬼「未来永劫斬」',mv:[['a',6,4],['a',18]]};
 E.紫.sp={at:.5,n:'境符「波と粒の境界」',mv:[['a',7,3],['b',3],['a',20,1,'x']]};
 E.レミリア.sp={at:.5,n:'神槍「スピア・ザ・グングニル」',mv:[['a',22,1,'x'],['a',8,3],['b',3]]};
-E.幽々子.sp={at:.6,n:'「死蝶『華胥の永眠』」',mv:[['a',9,3,'x'],['a',24],['b',2],['a',7,4]]};
+E.幽々子.sp={at:.6,n:'死蝶「華胥の永眠」',mv:[['a',9,3,'x'],['a',24],['b',2],['a',7,4]]};
 Object.assign(W,{uch:['天狗の団扇','毎ターン開始時ブロック+3'],rk:['楼観剣','攻撃のダメージ+1'],oni:['鬼の盃','戦闘開始時、攻撃+2・HP-3'],ssb:['賽銭箱','勝利時お賽銭+20'],yak:['永遠亭の薬','勝利時HP+6'],gohei:['御幣','多段ヒットカードのヒット数+1']});
 Object.assign(C,{bc:{n:'ボム補充',c:1,d:{bmb:1,ex:1},u:{c:0}},bs:{n:'ブレイジングスター',c:2,d:{dmg:14,fire:1,pierce:1,hp:3},u:{dmg:19},ch:'m'}});
 TAG.bs='f';UNC.push('bc','bs');
@@ -1453,7 +1473,7 @@ const gxCur=c=>C[c.id]&&C[c.id].d.cur;
 const _pGx=play;play=function(i){const o=B&&B.hand?B.hand[i]:null,d=o&&C[o.id]?cs(o).d:{},bl0=B?B.blk:0;_pGx(i);try{if(!o||!B||!B.es||B.hand.indexOf(o)>=0)return;const pw=B.pw||{};
 if(pw.wlf&&B.blk>bl0&&alive().some(e=>e.i&&e.i[0]==='a'))B.blk+=pw.wlf;
 if(pw.jug&&B.blk>bl0&&alive().length){hit(pick(alive()),pw.jug,0);if(!alive().length)return win()}
-if(d.ex&&!d.pw){if(pw.fnp)B.blk+=pw.fnp;if(pw.dke)drawN(pw.dke);dbrH()}
+if(d.ex&&!d.pw){if(pw.fnp)B.blk+=pw.fnp;if(pw.dke)drawN(pw.dke);B.exc=(B.exc||0)+1;dbrH()}
 if(pw.pan&&!o.ec&&B.ncp>0&&B.ncp%5===0&&alive().length){alive().forEach(e=>hit(e,pw.pan,0));if(!alive().length)return win()}
 if(pw.rup&&d.hp)B.pw.atk=(B.pw.atk||0)+pw.rup;
 if(d.bst)B.bst=(B.bst||0)+d.bst;
@@ -1516,22 +1536,23 @@ const SEE=2,NOWP=new Set(['mjs','kbh','hdf','stm']);
 const atkVal=(e,m)=>{if(!m||m[0]!=='a')return 0;const[,v,n=1]=m;return Math.max(0,v+(e.str||0)-(has('fan')?1:0)-(e.wk?3:0))*n};
 const nxtM=(e,k=1)=>e.mv[(e.k+k)%e.mv.length];
 const nextAtk=e=>{for(let k=0;k<e.mv.length;k++){const v=atkVal(e,nxtM(e,k));if(v)return v}return 0};
-const nxtHTML=e=>{if(G.ch!=='mj'||!e.mv||e.mv.length<2)return'';let s='';for(let k=1;k<=SEE;k++)s+=' → '+intent({...e,i:nxtM(e,k)});return`<div class="log" style="font-size:11px;font-weight:400">千里眼${s}</div>`};
+const nxtHTML=e=>{if(G.ch!=='mj'||!e.mv||e.mv.length<2)return'';let s='';const rg=SEE+((B&&B.pw&&B.pw.see)||0);for(let k=1;k<=rg;k++)s+=' → '+intent({...e,i:nxtM(e,k)});return`<div class="log" style="font-size:11px;font-weight:400">千里眼${s}</div>`};
 Object.assign(W,{
 mjs:['椛の盾','戦闘開始時、ブロック+8'],
 kbh:['こいしの帽子','毎ターン開始時、ランダムなカードを1枚手札に加える'],
 hdf:['葉団扇','攻撃カードを使うたび、1ターンに1回だけ1枚引く'],
 stm:['さとりの第三の目','毎ターン開始時、敵が攻撃を予定していれば1枚引く']});
 Object.assign(CH,{
-mj:{n:'犬走椛',hp:66,w:'mjs',deck:'bz bz bz kk kk kk mj1 mj2 mj4 sh',t:'千里眼：敵の次の行動を先まで見通せる（現在の行動に加えて、その次の2手を表示）。守りと読みのキャラ'},
+mj:{n:'犬走椛',hp:66,w:'mjs',deck:'bz bz bz mj5 mj5 mj5 mj1 mj2 mj4 sh',t:'千里眼：敵の次の行動を先まで見通せる（現在の行動に加えて、その次の2手を表示）。守りと読みのキャラ'},
 ko:{n:'古明地こいし',hp:58,w:'kbh',deck:'bz bz bz kk kk kk ko1 ko2 ko3 sh',t:'無意識：毎ターン開始時、手札のランダムな1枚がそのターン0コストになる。ランダム性を味方につけるキャラ'},
 ay:{n:'射命丸文',hp:60,w:'hdf',deck:'bz bz bz kk kk kk ay1 ay1 ay3 sh',t:'疾風：毎ターン引く枚数+1。0コストとドロー回しで素早く攻める'},
 sa:{n:'古明地さとり',hp:62,w:'stm',deck:'bz bz bz kk kk kk sa2 sa2 sa3 sh',t:'読心：毎ターン開始時、敵の意図を読む。攻撃を予定する敵1体につきブロック+3、強化を予定する敵1体につき攻撃+1（そのターンのみ）'}});
 Object.assign(C,{
-mj1:{n:'見切り',c:0,d:{bka:1},u:{draw:1},ch:'mj'},
+mj1:{n:'見切り',c:0,d:{bka:1,bkc:15},u:{draw:1},ch:'mj'},
 mj2:{n:'先読み',c:1,d:{draw:1,bkn:4},u:{bkn:7},ch:'mj'},
 mj3:{n:'白狼の守り',c:1,d:{pw:'wlf',v:3},u:{v:5},ch:'mj'},
 mj4:{n:'弱点看破',c:1,d:{dmg:6,bnd:6},u:{dmg:8,bnd:8},ch:'mj'},
+mj5:{n:'哨戒',c:1,d:{blk:3,bke:3},u:{blk:4,bke:4},ch:'mj'},
 ko1:{n:'無意識の弾幕',c:1,d:{kh:3,kl:2,kx:9},u:{kh:4},ch:'ko'},
 ko2:{n:'忘却',c:1,d:{pur:1,pdr:2},u:{pdr:3},ch:'ko'},
 ko3:{n:'心の迷路',c:1,d:{rra:1,blk:6},u:{blk:10},ch:'ko'},
@@ -1547,17 +1568,63 @@ sa3:{n:'想起「トラウマ」',c:1,d:{stx:2},u:{stx:3},ch:'sa'},
 ayg1:{n:'号外（攻撃）',c:0,d:{gaz:1,hid:1},u:{},ex:0},
 ayg2:{n:'号外（防御）',c:0,d:{gaz:2,hid:1},u:{}},
 ayg3:{n:'号外（強化）',c:0,d:{gaz:3,hid:1},u:{}}});
-['ayg1','ayg2','ayg3'].forEach(k=>SOLO.add(k));
+['ayg1','ayg2','ayg3','mj5'].forEach(k=>SOLO.add(k));
 RARE.push('mj3','ko4','ay4','sa1');UNC.push('mj4','ko1','ko5','ay2','sa3');
 const _fN3=fight;fight=function(n,k){_fN3(n,k);try{if(B&&B.es){let ch=0;if(G.ch==='ay'){B.pw.dr=(B.pw.dr||0)+1;drawN(1);ch=1}if(has('mjs')){B.blk+=8;ch=1}if(ch)render()}}catch(x){}};
 const _tn5=turn;turn=function(f){_tn5(f);try{if(B&&B.es&&G.hp>0&&B.hand){let ch=0;B.hdu=0;
 if(G.ch==='ko'){const n=1+(B.pw.zc||0);for(let j=0;j<n;j++){const x=B.hand.filter(o=>cs(o).cost>0);if(x.length){const o=pick(x);o.cz=0;o.tcz=1;ch=1}}}
 if(has('kbh')&&B.hand.length<10){const p=pool().filter(k=>!C[k].d.cur&&!C[k].d.hid&&!C[k].d.dd);if(p.length){B.hand.push({id:pick(p),g:1});ch=1}}
-if(G.ch==='sa'){let b=0,a=0;alive().forEach(e=>{const k=e.i&&e.i[0];if(k==='a')b+=3;else if(k&&k!=='d')a+=1});if(b){B.blk+=b;ch=1}if(a){B.pw.atk=(B.pw.atk||0)+a;B.sat=(B.sat||0)+a;ch=1}}
+if(G.ch==='sa'){let b=0,a=0;alive().forEach(e=>{const k=e.i&&e.i[0];if(k==='a')b+=3+(B.pw.srd||0);else if(k&&k!=='d')a+=1+(B.pw.srd?1:0)});if(b){B.blk+=b;ch=1}if(a){B.pw.atk=(B.pw.atk||0)+a;B.sat=(B.sat||0)+a;ch=1}}
 if(B.pw.tei){const r=B.pw.tei/100;let a=0;alive().forEach(e=>{const m=e.i;if(!m)return;if(m[0]==='a')hit(e,Math.round(atkVal(e,m)*r),1);else if(m[0]==='d')B.blk+=Math.round(m[1]*r);else a++});if(a){B.pw.atk=(B.pw.atk||0)+a;B.sat=(B.sat||0)+a}ch=1;if(!alive().length)return win()}
 if(has('stm')&&alive().some(e=>e.i&&e.i[0]==='a')){drawN(1);ch=1}
 if(ch)render()}}catch(x){}};
 const _eT5=endTurn;endTurn=function(){if(B&&B.sat){B.pw.atk-=B.sat;B.sat=0}_eT5()};
+
+/* ---- 新キャラ4人の専用カードを各12枚に拡充（互いに効果が重ならない構成） ---- */
+const dbfN=e=>[(e.p||0)>0,(e.wk||0)>0,(e.frz||0)>0,(e.str||0)<0].filter(Boolean).length;
+Object.assign(C,{
+mj6:{n:'虚を突く',c:1,d:{nta:9},u:{nta:12},ch:'mj'},
+mj7:{n:'遠見の斥候',c:1,d:{blk:5,bkf:3,bkc:15},u:{blk:7,bkf:4},ch:'mj'},
+mj8:{n:'千里眼の極意',c:1,d:{pw:'see',v:1,draw:1},u:{draw:2},ch:'mj'},
+mj9:{n:'陣地確保',c:1,d:{rta:1},u:{c:0},ch:'mj'},
+mj10:{n:'回避の構え',c:1,d:{evn:1},u:{c:0},ch:'mj'},
+mj11:{n:'待ち伏せ',c:1,d:{dmg:6,rt:1,gro:4},u:{dmg:8,gro:5},ch:'mj'},
+mj12:{n:'牽制',c:1,d:{blk:4,adv:1},u:{blk:7},ch:'mj'},
+ko6:{n:'気まぐれな意識',c:0,d:{rcz:1},u:{draw:1},ch:'ko'},
+ko7:{n:'本能の暴走',c:1,d:{pw:'z0p',v:3},u:{v:5},ch:'ko'},
+ko8:{n:'忘れ物を取りに',c:1,d:{rdc:1},u:{c:0},ch:'ko'},
+ko9:{n:'見えない存在',c:2,d:{nbl:1,ex:1},u:{c:1},ch:'ko'},
+ko10:{n:'無意識の遷移',c:1,d:{rpf:1},u:{rpf:2},ch:'ko'},
+ko11:{n:'閉じた心の扉',c:1,d:{z0d:2,ex:1},u:{z0d:3},ch:'ko'},
+ko12:{n:'忘却の一撃',c:1,d:{dmg:6,exb:4},u:{dmg:8,exb:5},ch:'ko'},
+ay5:{n:'烈風',c:1,d:{drd:3},u:{drd:4},ch:'ay'},
+ay6:{n:'新しい風',c:0,d:{rdr:1},u:{draw:1},ch:'ay'},
+ay7:{n:'疾風の先触れ',c:0,d:{nd:3,ex:1},u:{nd:4},ch:'ay'},
+ay8:{n:'突風',c:1,d:{sbk:1,dmg:4,all:1},u:{dmg:6},ch:'ay'},
+ay9:{n:'追い風',c:1,d:{pw:'dbk',v:1},u:{v:2},ch:'ay'},
+ay10:{n:'全力疾走',c:0,d:{en:2,enl:1,ex:1},u:{en:3},ch:'ay'},
+ay11:{n:'ブン屋の本領',c:1,d:{dmg:2,hsz:2},u:{dmg:2,hsz:3},ch:'ay'},
+ay12:{n:'千変万化の風',c:1,d:{pw:'rdp',v:1},u:{c:0},ch:'ay'},
+sa4:{n:'想起「恐怖催眠術」',c:2,d:{nul:1,ex:1},u:{c:1},ch:'sa'},
+sa5:{n:'トラウマの追撃',c:1,d:{dmg:6,ngs:4},u:{dmg:8},ch:'sa'},
+sa6:{n:'想起「テリブルスーヴニール」',c:1,d:{cpy:1},u:{c:0},ch:'sa'},
+sa7:{n:'お燐の火車',c:1,d:{pw:'orn',v:4},u:{v:6},ch:'sa'},
+sa8:{n:'お空の核熱',c:2,d:{dmg:22,hp:4},u:{dmg:28},ch:'sa'},
+sa9:{n:'サードアイの覚醒',c:1,d:{pw:'srd',v:2},u:{v:3},ch:'sa'},
+sa10:{n:'心の観察',c:1,d:{dbn:1},u:{c:0},ch:'sa'},
+sa11:{n:'弱みを握る',c:1,d:{dmg:5,dbb:7},u:{dmg:6,dbb:9},ch:'sa'},
+sa12:{n:'ペットの群れ',c:2,d:{pw:'pet',v:1},u:{c:1},ch:'sa'},
+pet1:{n:'ペットの突撃',c:0,d:{dmg:4,rnd:1,hid:1},u:{}}});
+SOLO.add('pet1');
+RARE.push('mj8','ko7','ko9','ay9','ay12','sa4','sa8');
+UNC.push('mj6','mj7','mj9','mj12','ko6','ko8','ko10','ko11','ko12','ay5','ay8','ay11','sa6','sa7','sa9','sa12');
+const _dN2=drawN;drawN=function(n){const h0=B&&B.hand?B.hand.length:0;_dN2(n);if(B&&B.hand){const g=B.hand.length-h0;if(g>0){B.drn=(B.drn||0)+g;if(B.ing&&B.pw&&B.pw.dbk)B.blk+=B.pw.dbk*g}}};
+const _tn6=turn;turn=function(f){_tn6(f);try{if(B&&B.es&&G.hp>0&&B.hand){B.hand.forEach(o=>{delete o.rtm});
+if(B.pw.rdp&&B.hand.length){const n=B.hand.length;B.disc.push(...B.hand.splice(0));drawN(n)}
+if(B.ndr){drawN(B.ndr);B.ndr=0}
+if(B.pw.pet){for(let j=0;j<B.pw.pet;j++)B.hand.push({id:'pet1',g:1})}
+B.drn=0;B.exc=0;B.lp=null;B.ing=1;render()}}catch(x){}};
+const _eT6=endTurn;endTurn=function(){if(B&&B.es&&!B.pk&&!B.nxc){B.ing=0;B.hand.forEach(o=>{const d=cs(o).d;if(d.gro&&d.rt)o.bg=(o.bg||0)+d.gro});if(B.pw.orn&&alive().length){hit(pick(alive()),B.pw.orn,0);if(!alive().length)return win()}}_eT6()};
 
 title();
 </script></body></html>
