@@ -185,7 +185,7 @@ const desc=d=>{const s=[];if(d.dmg)s.push(`${d.dmg}ダメージ${d.hits?'×'+d.h
 const KWH={'消滅':['ex','使うとこの戦闘中は山札に戻らない'],'保持':['rt','ターン終了時も手札に残る']};
 const kwBadge=s=>s.split('、').filter(g=>KWH[g]).map(g=>`<b class="kw ${KWH[g][0]}" title="${KWH[g][1]}">${g}</b>`).join('');
 const kwText=s=>s.split('、').filter(g=>!KWH[g]).join('、');
-const cardEl=(o,extra='',dis='')=>{if(!window.__cxq)cxSeen('c',o.id);const c=cs(o);let dh=kwText(desc(c.d));if(B&&B.es&&B.hand&&B.hand.includes(o)&&c.d&&c.d.dmg){const pv=calcPrev(o.id,c.d);if(pv!==null&&pv!==c.d.dmg){const col=pv>c.d.dmg?'#7dff8a':'#ff6b6b';dh=dh.replace(c.d.dmg+'ダメージ',`<span style="color:${col}">${pv}ダメージ</span>`)}}return`<button class="card ${c.ch}" data-cid="${o.id}" data-up="${o.up?1:0}" ${extra} ${dis}><span class="c">${c.cost}霊力</span><span class="n">${c.n}</span><span class="c">${TG[TAG[o.id]]||''}${RA(o.id)==='r'?' ★':RA(o.id)==='u'?' ☆':''}${kwBadge(desc(c.d))}</span><span class="d">${dh}</span></button>`};
+const cardEl=(o,extra='',dis='')=>{if(!window.__cxq)cxSeen('c',o.id);const c=cs(o);let dh=kwText(desc(c.d));if(B&&B.es&&B.hand&&B.hand.includes(o)&&c.d&&c.d.dmg){const pv=calcPrev(o,c.d);if(pv!==null&&pv!==c.d.dmg){const col=pv>c.d.dmg?'#7dff8a':'#ff6b6b';dh=dh.replace(new RegExp('(^|\\D)'+c.d.dmg+'ダメージ'),`$1<span style="color:${col}">${pv}ダメージ</span>`)}}return`<button class="card ${c.ch}" data-cid="${o.id}" data-up="${o.up?1:0}" ${extra} ${dis}><span class="c">${c.cost}霊力</span><span class="n">${c.n}</span><span class="c">${TG[TAG[o.id]]||''}${RA(o.id)==='r'?' ★':RA(o.id)==='u'?' ☆':''}${kwBadge(desc(c.d))}</span><span class="d">${dh}</span></button>`};
 const SOLO=new Set(['os','iq','gz','dm','kk','sh','qf']);
 const pool=()=>Object.keys(C).filter(k=>!SOLO.has(k)&&(!C[k].ch||C[k].ch===G.ch||(G&&G.dfx==='dv'))&&!C[k].d.cur);
 const wpool=()=>Object.keys(W).filter(k=>!has(k)&&!EXH[k]&&!(typeof EVR!=='undefined'&&EVR[k])&&!(typeof NOWP!=='undefined'&&NOWP.has(k)));
@@ -236,11 +236,21 @@ function turn(first){B.en=3-B.fz;B.fz=0;B.evade=0;B.ob=has('ob')?1:0;if(!first)B
 if(B.psn>0){G.hp-=B.psn;B.psn--;if(G.hp<=0)return over(false)}
 if(B.pw.rg)heal(B.pw.rg);drawN(5+(has('br')?1:0)+(has('pa')?1:0)+(B.pw.dr||0));render()}
 function hit(e,v,pierce){if(!pierce){const a=Math.min(e.blk,v);e.blk-=a;v-=a}e.hp-=v;if(has('ice')&&R(100)<15)e.frz=1}
-function calc(id,d){let v=d.dmg+(B.pw.atk||0)+(id==='bz'&&has('hb')?2:0)+(id==='sl'&&has('sk')?3:0);if(d.fire)v*=1+(has('hl')?.75:0)+(B.pw.fire||0);if(has('yr')&&R(100)<20)v*=3;return Math.round(v*(B.nx||1))} function calcPrev(id,d){if(!B||!B.es||!d||!d.dmg)return null;const e=tgt();if(!e||e.hp<=0)return null;const bw=(id==='bz'&&has('hb')?2:0)+(id==='sl'&&has('sk')?3:0),at=(B.pw.atk||0)+(has('kmb')?3:0)+(B.pil||0)+(G.ch==='su'?Math.min(6,curCnt()):0)+(d.cd||0)*curCnt()+(d.pm||0)*(B.pil||0)+(G.ch==='mo'&&(d.fire||TAG[id]==='f')?mkBonus():0)+(d.ld&&mkLost()>0?d.ld:0)+(G.ch==='mo'?(G.mka||0):0),fire=d.fire?1+(has('hl')?.75:0)+(B.pw.fire||0):1,wx=B.wx;let wm=1,tm=1;if(d.fire||TAG[id]==='f')wm=wx==='晴れ'?1.25:wx==='雨'?.75:1;if(TAG[id]==='i')wm=wx==='雨'?1.25:wx==='晴れ'?.85:1;if(d.mo&&B.td==='夜')tm*=2;if(d.su&&B.td==='昼')tm*=2;const cc=(has('yr')?20:0)+(has('gk')?20:0)+(has('gu2')?30:0)+(B.pw.cr||0)+(d.cr||0),ct=cc>=100?1:0,cm=ct?(has('yr')?3:2):1,bk=B.blk>=10?(B.pw.bk||0):0,nx=B.nx||1;let out=Math.round(((d.dmg+at+bw)*fire*wm*tm*cm+bk)*nx);if(!d.pierce)out=Math.max(0,out-(e.blk||0));const f=d.fire||TAG[id]==='f',m=G.ch==='pc'?2:1;if(f&&e.frz)out+=6*m;if(f&&(e.p||0)>0)out+=(e.p||0)*2*m;return out}
-const VER='aya-1.1';
+function calc(id,d){let v=d.dmg+(B.pw.atk||0)+(id==='bz'&&has('hb')?2:0)+(id==='sl'&&has('sk')?3:0);if(d.fire)v*=1+(has('hl')?.75:0)+(B.pw.fire||0);if(has('yr')&&R(100)<20)v*=3;return Math.round(v*(B.nx||1))} function calcPrev(o,d){if(!B||!B.es||!d||!d.dmg)return null;const e=tgt();if(!e||e.hp<=0)return null;const id=o.id;
+const cv=(dm,fr,mo,su,cr,cd,pm,ld)=>{const bw=(id==='bz'&&has('hb')?2:0)+(id==='sl'&&has('sk')?3:0),at=(B.pw.atk||0)+(has('kmb')?3:0)+(B.pil||0)+(G.ch==='su'?Math.min(6,curCnt()):0)+(cd||0)*curCnt()+(pm||0)*(B.pil||0)+(G.ch==='mo'&&(fr||TAG[id]==='f')?mkBonus():0)+(ld&&mkLost()>0?ld:0)+(G.ch==='mo'?(G.mka||0):0),fire=fr?1+(has('hl')?.75:0)+(B.pw.fire||0):1,wx=B.wx;let wm=1,tm=1;if(fr||TAG[id]==='f')wm=wx==='晴れ'?1.25:wx==='雨'?.75:1;if(TAG[id]==='i')wm=wx==='雨'?1.25:wx==='晴れ'?.85:1;if(mo&&B.td==='夜')tm*=2;if(su&&B.td==='昼')tm*=2;const cc=(has('yr')?20:0)+(has('gk')?20:0)+(has('gu2')?30:0)+(B.pw.cr||0)+(cr||0),ct=cc>=100?1:0,cm=ct?(has('yr')?3:2):1,bk=B.blk>=10?(B.pw.bk||0):0,nx=B.nx||1;return Math.round(((dm+at+bw)*fire*wm*tm*cm+bk)*nx)};
+let out=cv(d.dmg,d.fire,d.mo,d.su,d.cr,d.cd,d.pm,d.ld);
+if(d.lo&&e.hp<=e.m/2)out+=d.lo;
+if(d.fb&&e.frz)out+=d.fb;
+const ex=(d.hs?B.hand.length*d.hs:0)+(d.ds?B.disc.length*d.ds:0)+(d.bd?B.blk:0)+(d.tc?B.disc.filter(q=>TAG[q.id]===d.tc).length*d.tm:0)+(d.gd?Math.min(d.gm||999,Math.floor(G.gold/d.gd)):0)+(d.pq?(B.pw.dl||0)*d.pq:0)+(d.cc?(B.ca||0)*d.cc:0)+(d.dpc?B.draw.length:0)+(d.z0?B.hand.filter(q=>cs(q).cost===0).length*d.z0:0)+(d.bnd&&e&&nxtM(e)[0]!=='a'?d.bnd:0)+(d.gro?(o.bg||0):0)+(d.exb?(B.exc||0)*d.exb:0)+(d.hsz?B.hand.length*d.hsz:0)+(d.ngs&&e?Math.max(0,-(e.str||0))*d.ngs:0)+(d.dbb&&e&&dbfN(e)>0?d.dbb:0);
+if(ex>0)out+=cv(ex,d.fire,0,0,0,0,0,0);
+const f=d.fire||TAG[id]==='f',m=G.ch==='pc'?2:1;
+if(!d.all&&!d.rnd){if(f&&e.frz)out+=6*m;if(f&&(e.p||0)>0)out+=(e.p||0)*2*m}
+return out}
+const VER='reward-1';
 function verSave(){try{if(typeof G!=='undefined'&&G){localStorage.setItem('tdk',JSON.stringify(G));if(typeof B!=='undefined'&&B&&B.es&&B.es.some(e=>e.hp>0))localStorage.setItem('tdb',JSON.stringify({G,B}))}}catch(e){}}
 function verForce(nv){if(document.getElementById('verb'))return;verSave();let n=10;const d=document.createElement('div');d.id='verb';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:200;background:#2a1e4f;color:#ffe9a8;border-bottom:2px solid #e8c468;padding:8px 10px;font-size:14px;text-align:center';d.innerHTML='新しいバージョン（'+nv+'）があります。<b id="vern">'+n+'</b>秒後にリロードします。戦闘は保存済みなので、リロード後「つづきから」で再開できます。 <button onclick="location.reload()" style="margin-left:8px;padding:4px 12px">今すぐリロード</button>';document.body.appendChild(d);const iv=setInterval(()=>{n--;const e=document.getElementById('vern');if(e)e.textContent=n;if(n<=0){clearInterval(iv);verSave();location.reload()}},1000);setTimeout(()=>{clearInterval(iv);verSave();location.reload()},10000)}
-function verCheck(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==VER)verForce(j.v)}).catch(()=>{})}catch(e){}}
+function verNewer(a,b){const na=parseInt((String(a).match(/(\d+)\s*$/)||[])[1]),nb=parseInt((String(b).match(/(\d+)\s*$/)||[])[1]);if(!isNaN(na)&&!isNaN(nb))return na>nb;return a!==b}
+function verCheck(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&verNewer(j.v,VER))verForce(j.v)}).catch(()=>{})}catch(e){}}
 setTimeout(verCheck,10000);setInterval(verCheck,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 if(/[?&]vertest=1/.test(location.search))setTimeout(()=>verForce('admin_99(テスト)'),500);
 function play(i){const o=B.hand[i],c=cs(o),d=c.d;if(B.en<c.cost)return;B.en-=c.cost;B.hand.splice(i,1);if(!o.g&&!d.pw)B.disc.push(o);
@@ -868,7 +878,7 @@ const MAN=`<h3>目的</h3><p>4つの章（博麗神社〜霧の湖／魔法の�
 <h3>カード</h3><p>☆はアンコモン、★はレア。火・氷・毒・星・結界・時の属性があり、組み合わせると反応する。「消滅」は戦闘中1回だけ、「保持」はターン終了後も手札に残る。キャラ専用カードは、そのキャラでしか手に入らない。</p>
 <h3>マップ</h3><p>章ごとに枝分かれする地図がある。光っている地点から次の地点を選び、一本道になることもある。戦・強（エリート）・宝・休・店・？がある。？は戦闘・商店・宝箱になることもあり、イベントが続くほど戦闘になりやすい。エリートは強いが武器などの報酬が良く、序盤の階層には出ない。通常戦闘に勝つとHPが少し回復する。</p>
 <h3>休憩所</h3><p>HP回復、カードの強化、カードの削除から1つを選ぶ。エンドレスでは回復量が下がる（5〜8章は20%、9章以降は10%）。</p>
-<h3>商店とお賽銭</h3><p>お賽銭でカード・武器・展示品を買い、カードを削除できる。物価は章ごとに+10%。削除は回数に応じて高くなる（3章以降は上がり方が増える）。お賽銭は999が上限。</p>
+<h3>商店とお賽銭</h3><p>お賽銭でカード・武器・展示品を買い、カードを削除できる。物価は章ごとに+10%。削除は回数に応じて高くなる（3章以降は上がり方が増える）。お賽銭は999が上限。戦闘後の報酬では、お賽銭25で候補を1戦に1回だけ引き直せる。</p>
 <h3>武器</h3><p>持っている間ずっと効く装備。個数に上限はない。代償つき武器は強力だが、何かを犠牲にする。</p>
 <h3>残機と難易度</h3><p>倒れると残機を1つ消費し、HP50%で復活する。難易度はEasy / Normal / Hard / Lunatic / Extra。上げるほど敵が強く、残機が減る。</p>
 <h3>演出</h3><p>ダメージ表示の大きさ、敵のやられ演出、属性反応・コンボ・お賽銭獲得のエフェクトと効果音がある。タイトル画面の「演出」ボタンでON/OFFできる。</p>
@@ -973,7 +983,7 @@ EV[7]=['#e5333f','rings','妖怪の待ち伏せ'];EV[8]=['#9b7ede','rain','肝�
 const _evx3=evx;evx=function(n){if(n===7||n===8){evNew(n);const v=EV[n];fxRun(v[1],v[0]);fxBn(v[2],v[0]);return}_evx3(n)};
 // ---- 実績(拡張) ----
 let S=null;
-const sLoad=()=>{if(S)return S;try{S=JSON.parse(localStorage.getItem('tds')||'null')}catch(e){}S=S||{};S.cc=S.cc||{};S.cl=S.cl||{};S.dc=S.dc||{};return S};
+const sLoad=()=>{if(S)return S;try{S=JSON.parse(localStorage.getItem('tds')||'null')}catch(e){}S=S||{};S.cc=S.cc||{};S.cl=S.cl||{};S.dc=S.dc||{};S.cd=S.cd||{};return S};
 const sAdd=(k,v=1)=>{sLoad()[k]=(S[k]||0)+v};
 const sMax=(k,v)=>{if(v>(sLoad()[k]||0))S[k]=v};
 const AL=()=>{try{return JSON.parse(localStorage.getItem('tda')||'[]')}catch(e){return[]}};
@@ -1006,7 +1016,7 @@ AS('ラン','異変解決','いずれかのキャラでクリア');AS('ラン','
 AS('ラン','ミニマリスト','デッキ12枚以下でクリア');AS('ラン','大所帯','デッキ40枚以上でクリア');AS('ラン','完全強化','全カードを強化してクリア');AS('ラン','武器コレクター','武器4個以上でクリア');
 AS('ラン','速攻クリア','総ターン60以内でクリア');AS('ラン','超速攻クリア','総ターン40以内でクリア',1);AS('ラン','資産家','お賽銭500以上でクリア');AS('ラン','背水の陣','Lunatic以上で残機を失わずにクリア');
 AS('戦闘','エリート無傷撃破','エリートをノーダメージで撃破');AS('戦闘','電光石火のボス撃破','5ターン以内にボスを撃破');AS('戦闘','一戦で300ダメージ','1戦闘で300以上のダメージ');AS('戦闘','紙一重','HP1で戦闘に勝利',1);AS('戦闘','ご利益いっぱい','早苗の奇跡を1ランで5回発動',1);
-const ACS=()=>{const l=[];Object.entries(CH).forEach(([k,c])=>{l.push({c:'キャラ',n:c.n+'でクリア',d:c.n+'でクリア',v:()=>sLoad().cc[k]?1:0,th:1});l.push({c:'キャラ',n:c.n+'でLunatic以上クリア',d:c.n+'でLunatic以上クリア',v:()=>sLoad().cl[k]?1:0,th:1})});const nc=Object.keys(CH).length;l.push({c:'キャラ',n:'全員で異変解決',d:'全キャラでクリア',v:()=>Object.keys(sLoad().cc).length,th:nc});l.push({c:'キャラ',n:'全員でLunatic制覇',d:'全キャラでLunatic以上クリア',v:()=>Object.keys(sLoad().cl).length,th:nc,h:1});DIFF.forEach((x,i)=>l.push({c:'難易度',n:x.n+'でクリア',d:x.n+'の難易度でクリア',v:()=>sLoad().dc[i]?1:0,th:1}));l.push({c:'難易度',n:'全難易度制覇',d:'全ての難易度でクリア',v:()=>Object.keys(sLoad().dc).length,th:DIFF.length});
+const ACS=()=>{const l=[];Object.entries(CH).forEach(([k,c])=>{l.push({c:'キャラ',n:c.n+'でクリア',d:c.n+'でクリア',v:()=>sLoad().cc[k]?1:0,th:1});l.push({c:'キャラ',n:c.n+'でLunatic以上クリア',d:c.n+'でLunatic以上クリア',v:()=>sLoad().cl[k]?1:0,th:1})});const nc=Object.keys(CH).length;l.push({c:'キャラ',n:'全員で異変解決',d:'全キャラでクリア',v:()=>Object.keys(sLoad().cc).length,th:nc});l.push({c:'キャラ',n:'全員でLunatic制覇',d:'全キャラでLunatic以上クリア',v:()=>Object.keys(sLoad().cl).length,th:nc,h:1},{c:'キャラ',n:'全キャラ全難易度制覇',d:'全キャラで全難易度クリア',v:()=>Object.keys(CH).filter(k=>((sLoad().cd||{})[k]||0)===((1<<DIFF.length)-1)).length,th:nc,h:1});DIFF.forEach((x,i)=>l.push({c:'難易度',n:x.n+'でクリア',d:x.n+'の難易度でクリア',v:()=>sLoad().dc[i]?1:0,th:1}));l.push({c:'難易度',n:'全難易度制覇',d:'全ての難易度でクリア',v:()=>Object.keys(sLoad().dc).length,th:DIFF.length});
 const cx=(t,o)=>()=>Object.keys(cxLoad()[t]).length;[[10,'c','カード'],[30,'c','カード'],[60,'c','カード']].forEach(([n,t,w])=>l.push({c:'図鑑',n:w+'図鑑'+n+'種',d:w+'を'+n+'種発見',v:cx(t),th:n}));l.push({c:'図鑑',n:'カード図鑑コンプ',d:'全カードを発見',v:cx('c'),th:Object.keys(C).length});[[5,'w'],[10,'w'],[20,'w']].forEach(([n,t])=>l.push({c:'図鑑',n:'武器図鑑'+n+'種',d:'武器を'+n+'種発見',v:cx(t),th:n}));l.push({c:'図鑑',n:'武器図鑑コンプ',d:'全武器を発見',v:cx('w'),th:Object.keys(W).length});l.push({c:'図鑑',n:'スペカ図鑑コンプ',d:'全スペルカードを発見',v:cx('s'),th:Object.keys(SPN).length,h:1});return l};
 const ALL=()=>[...AD.map(a=>a.st?{...a,v:()=>sLoad()[a.st]||0}:a),...ACS()];
 const RK=[[0,'幻想郷の新入り'],[10,'巫女見習い'],[25,'異変解決人'],[50,'幻想郷の英雄'],[75,'弾幕の達人'],[100,'幻想郷の伝説']];
@@ -1017,7 +1027,7 @@ const _p8=play;play=function(i){const o=B&&B.hand?B.hand[i]:0;_p8(i);try{if(o&&B
 const _w9=win;win=function(){const al=B&&B.es&&B.es.every(e=>e.hp<=0)&&!B.ac;if(al){B.ac=1;const k=B.kind,t=(B.hh||[]).length;sAdd('battles');sAdd('kills',B.es.length);sAdd('turns',t);sAdd('caps',B.es.filter(e=>e.cd>0).length);if(k===1){sAdd('elites');if(!B.tk)ach('エリート無傷撃破')}if(k===3){sAdd('bosses');if(t<=5)ach('電光石火のボス撃破')}if(!B.tk)sAdd('nd');if(t<=3)sAdd('fast');if(t<=1)sAdd('ot');if(G.hp<=Math.ceil(G.mhp*.1))sAdd('low');if(G.hp===1)ach('紙一重');if((B.tdd||0)>=300)ach('一戦で300ダメージ');if((G.mirN||0)>=5)ach('ご利益いっぱい')}_w9();if(al){sMax('gold',G.gold);if(G.endless)sMax('act',G.act);ck()}};
 const _n9=node;node=function(k){try{if('rcv'.includes(k))sAdd('n'+k)}catch(e){}_n9(k)};
 ['buyC','buyW'].forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=function(){f.apply(this,arguments);sAdd('buys');ck()}});
-const _o9=over;over=function(ok){const l=G.lives;_o9(ok);try{if(ok||G.lives===l){sAdd('runs');if(!ok)sAdd('deaths');else{const s=sLoad(),lv=G.lv==null?1:G.lv;sAdd('wins');s.cc[G.ch]=1;if(lv>=3)s.cl[G.ch]=1;s.dc[lv]=1;if(G.deck.length<=12)ach('ミニマリスト');if(G.deck.length>=40)ach('大所帯');if(G.deck.every(c=>c.up))ach('完全強化');if(G.w.length>=4)ach('武器コレクター');if((G.tn||0)<=60)ach('速攻クリア');if((G.tn||0)<=40)ach('超速攻クリア');if(G.gold>=500)ach('資産家');if(lv>=3&&G.lives>=1)ach('背水の陣')}ck()}}catch(e){}};
+const _o9=over;over=function(ok){const l=G.lives;_o9(ok);try{if(ok||G.lives===l){sAdd('runs');if(!ok)sAdd('deaths');else{const s=sLoad(),lv=G.lv==null?1:G.lv;sAdd('wins');s.cc[G.ch]=1;if(lv>=3)s.cl[G.ch]=1;s.dc[lv]=1;s.cd[G.ch]=(s.cd[G.ch]||0)|(1<<lv);if(G.deck.length<=12)ach('ミニマリスト');if(G.deck.length>=40)ach('大所帯');if(G.deck.every(c=>c.up))ach('完全強化');if(G.w.length>=4)ach('武器コレクター');if((G.tn||0)<=60)ach('速攻クリア');if((G.tn||0)<=40)ach('超速攻クリア');if(G.gold>=500)ach('資産家');if(lv>=3&&G.lives>=1)ach('背水の陣')}ck()}}catch(e){}};
 const _t9=title;title=function(){_t9();ck();try{const n=AL().length,t=ALL().length+4,p=Math.floor(n/t*100);$('#app').insertAdjacentHTML('beforeend',`<h2>実績 ${n}/${t}</h2><p class="log">称号：${curTitle()}</p><button onclick="achView()">実績一覧を見る</button> <button onclick="setView()">設定・データ</button>`)}catch(e){}};
 // ---- ツールチップ(武器・カード・敵・状態: ホバー/長押し) ----
 (()=>{const tp=document.createElement('div');tp.id='tip';tp.innerHTML='<b></b><span></span>';document.body.appendChild(tp);const TIP_DELAY=300;let tm,pt=0,cur=null,on=0,sx=0,sy=0,sup=0;
@@ -1042,7 +1052,7 @@ const tipCards=()=>document.querySelectorAll('.card[data-cid]').forEach(el=>{try
 const tipBattle=()=>{if(!B||!B.es)return;document.querySelectorAll('#app .en').forEach((el,i)=>{const e=B.es[i];if(!e)return;const L=[];
 if(e.hp>0){if(AB[e.n]==='rnd')L.push('次の行動：不明');else if(e.frz)L.push('次の行動：凍結中のため行動できない');else{const[k,v,t=1,x]=e.i;if(k==='a')L.push(`次の行動：${Math.max(0,v+e.str-(has('fan')?1:0)-(e.wk?3:0))}ダメージ×${t}`+(x==='x'?'（ブロック無視）':x==='f'?'（命中で次ターン霊力-1）':x==='p'?'（命中で毒+2）':''));else if(k==='d')L.push(`次の行動：防御（ブロック${v}）`);else L.push(`次の行動：強化（攻撃力+${v}）`)}}
 if(e.blk>0)L.push(`ブロック${e.blk}：ダメージを肩代わり。次の行動で消える`);if(e.frz)L.push('凍結：行動できない。解凍後、次の行動までは再凍結しない');if(e.p>0)L.push(`毒${e.p}：毎ターン${e.p}ダメージ。毒は1ずつ減る`);if(e.str)L.push(`攻撃力${e.str>0?'+':''}${e.str}`);if(e.wk)L.push(`弱体：攻撃-3（あと${e.wk}行動）`);
-if(e.cd)L.push(`時間${e.cd}：0になる前に倒すとスペルカード取得（お賽銭+30）`);if(e.spd&&e.sp)L.push('スペルカード：'+e.sp.n);if(AB[e.n]&&AT[AB[e.n]])L.push('特殊能力：'+AT[AB[e.n]]);if(e.bs)L.push('ボス：即死が効かない');
+if(e.cd)L.push(`時間${e.cd}：0になる前に倒すとスペルカード取得（お賽銭+30）。時間切れのダメージはブロックで半分まで軽減できる`);if(e.spd&&e.sp)L.push('スペルカード：'+e.sp.n);if(AB[e.n]&&AT[AB[e.n]])L.push('特殊能力：'+AT[AB[e.n]]);if(e.bs)L.push('ボス：即死が効かない');
 if(L.length){el.dataset.tn=e.n;el.dataset.tip=L.join('\n')}});
 const m=document.querySelector('#app .me span');if(m){m.dataset.tn='戦闘の状態';m.dataset.tip='霊力：カードを使うコスト。毎ターン3に回復する\nブロック：受けるダメージを肩代わり。自分のターン開始時に消える'+(B.psn?`\n毒${B.psn}：毎ターン${B.psn}ダメージ。毒は1ずつ減る`:'')+(sy('graze')?'\nグレイズ：攻撃を避ける／受け切るたび+1。3溜まると次のターンの霊力+1':'')+(sy('weather')?'\n天候：晴れ=火+25%・氷-15%、雨=氷+25%・火-25%、曇=変化なし'+(sy('snow')?'、雪=凍結しやすい（+15%）':''):'')+(sy('daynight')?'\n時間帯：日符は昼、月符は夜に使うとダメージ2倍':'')}
 const lg=document.querySelector('#app .me span.log');if(lg){lg.style.cssText+=';cursor:pointer;text-decoration:underline';lg.onclick=()=>pileV(0);lg.dataset.tn='カードの山';lg.dataset.tip='タップで山札・捨て札・消滅の中身を確認'}};
@@ -1281,8 +1291,8 @@ function calcScore(ok){return calcScoreD(ok).total}
 /* ---- 天候・時間帯・固有能力の表示 ---- */
 const WXE={'晴れ':()=>sy('weather')?'火属性+25%／氷属性-15%':'','雨':()=>sy('weather')?'氷属性+25%／火属性-25%':'','雪':()=>'凍結の成功率+15%','曇':()=>''},TDE={'昼':()=>sy('daynight')?'日符のダメージ2倍':'','夜':()=>sy('daynight')?'月符のダメージ2倍':'','朝':()=>'','夕':()=>''};
 const wxEff=()=>[(WXE[B.wx]||(()=>''))(),(TDE[B.td]||(()=>''))()].filter(Boolean);
-const wxInfo=()=>{return`<div class="wxb"><span class="wxc" data-v="${B.wx}">${B.wx}</span><span class="wxc" data-v="${B.td}">${B.td}</span>${wxEff().map(x=>`<span class="wxe">${x}</span>`).join('')}</div>`};
-const wxAbil=()=>{let t=(CH[G.ch]||{}).t||'';const q=t.split('。');if(q.length>1&&/型$/.test(q[0]))t=q.slice(1).join('。');return`<div class="log" style="margin:2px 0">${CH[G.ch].n}の固有能力：${t}</div>`};
+const wxInfo=()=>{const e=wxEff(),t=e.length?` data-tn="${B.wx}・${B.td}" data-tip="${e.join('\n')}"`:'';return`<div class="wxb"${t}><span class="wxc" data-v="${B.wx}">${B.wx}</span><span class="wxc" data-v="${B.td}">${B.td}</span>${e.length?'<span class="wxe">ⓘ</span>':''}</div>`};
+const wxAbil=()=>{let t=(CH[G.ch]||{}).t||'';const q=t.split('。');if(q.length>1&&/型$/.test(q[0]))t=q.slice(1).join('。');return`<div class="log" style="margin:2px 0;cursor:help" data-tn="${CH[G.ch].n}の固有能力" data-tip="${t.replace(/"/g,'&quot;')}">固有能力 ⓘ</div>`};
 function wxBanner(){const d=document.createElement('div');d.className='wxban';d.innerHTML=`<b>${B.wx}・${B.td}</b>`+(wxEff().length?`<br><small>${wxEff().join('　')}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 (function(){const st=document.createElement('style');st.textContent='.wxb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.wxc{padding:2px 10px;border-radius:12px;font-size:12px;border:1px solid var(--ln)}.wxc[data-v="晴れ"]{background:#ffc44633;border-color:#ffc446}.wxc[data-v="雨"]{background:#5b8fe033;border-color:#5b8fe0}.wxc[data-v="雪"]{background:#e6f1ff33;border-color:#e6f1ff}.wxc[data-v="曇"]{background:#9a9aa633;border-color:#9a9aa6}.wxc[data-v="夜"]{background:#1a1f6a66;border-color:#6f7be8}.wxc[data-v="夕"]{background:#ff6e3a33;border-color:#ff6e3a}.wxc[data-v="朝"]{background:#ffe1a933;border-color:#ffe1a9}.wxc[data-v="昼"]{background:#ffffff1a;border-color:#fff}.wxe{font-size:12px;color:var(--gold)}.wxban{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;text-align:center;padding:10px 22px;background:#120e24e8;border:1px solid var(--gold);border-radius:10px;pointer-events:none;animation:wxb 2.6s ease forwards;max-width:90vw}.wxban b{font-size:22px;color:var(--gold)}@keyframes wxb{0%{opacity:0;transform:translate(-50%,-10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}';document.head.appendChild(st);})();
 const _rW=render;render=function(){_rW();try{const r=document.querySelector('#app .row.es');if(r&&B&&B.es){udBadge();ksBadge()}if(r&&B&&B.es&&G&&CH[G.ch]){r.insertAdjacentHTML('beforebegin',wxInfo());const m=document.querySelector('#app .me');if(m){m.insertAdjacentHTML('afterend',wxAbil());if(SET.fc){G.fcu=1;m.insertAdjacentHTML('afterend',fcHTML())}}}}catch(e){}};
@@ -1632,6 +1642,105 @@ if(B.ndr){drawN(B.ndr);B.ndr=0}
 if(B.pw.pet){for(let j=0;j<B.pw.pet;j++)B.hand.push({id:'pet1',g:1})}
 B.drn=0;B.exc=0;B.lp=null;B.ing=1;render()}}catch(x){}};
 const _eT6=endTurn;endTurn=function(){if(B&&B.es&&!B.pk&&!B.nxc){B.ing=0;B.hand.forEach(o=>{const d=cs(o).d;if(d.gro&&d.rt)o.bg=(o.bg||0)+d.gro});if(B.pw.orn&&alive().length){hit(pick(alive()),B.pw.orn,0);if(!alive().length)return win()}}_eT6()};
+
+/* ===== v1.2 ===== */
+// --- 1) セーブ復元の補完（欠損項目を初期値で埋める） ---
+const gFix=g=>{if(!g||typeof g!=='object'||!CH[g.ch]||!Array.isArray(g.deck))return null;
+const d=Object.assign({hp:1,mhp:1,gold:0,act:0,step:0,lives:2,lv:1},g);
+['w','mods'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
+d.mhp=Math.max(1,+d.mhp||1);d.hp=Math.min(d.mhp,Math.max(1,+d.hp||1));d.gold=Math.max(0,+d.gold||0);d.lives=Math.max(0,+d.lives||0);d.act=Math.max(0,+d.act||0);d.step=Math.max(0,+d.step||0);return d};
+const bFix=b=>{if(!b||!Array.isArray(b.es)||!b.es.length||b.es.some(e=>!e||!Array.isArray(e.mv)||!e.i))return null;
+const d=Object.assign({en:3,blk:0,evade:0,ob:0,t:0,psn:0,fz:0,log:'',dn:0,iw:0,rf:0,nx:0,pk:null,bomb:1,gz:0,nb:0},b);
+['hand','draw','disc','tw','hh'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.pw||typeof d.pw!=='object')d.pw={};return d};
+const _tSv=title;title=function(){_tSv();try{document.querySelectorAll('#app button').forEach(b=>{const t=b.textContent;
+if(t==='つづきから')b.onclick=()=>{try{const g=gFix(JSON.parse(localStorage.getItem('tdk')));if(!g)throw 0;G=g;OVER=0;map()}catch(e){dok('セーブを読み込めませんでした')}};
+else if(t.startsWith('つづきから（'))b.onclick=()=>{try{const o=JSON.parse(localStorage.getItem('tdb')),g=gFix(o&&o.G),bb=bFix(o&&o.B);if(!g||!bb)throw 0;G=g;B=bb;OVER=0;render()}catch(e){dok('戦闘中のセーブを読み込めませんでした')}}})}catch(e){}};
+
+// --- 2) 報酬の引き直し（お賽銭25・1戦1回） ---
+const RR_COST=25;
+const rrRow=()=>[...document.querySelectorAll('#app .row')].find(r=>r.querySelector('.card[onclick^="addC("]'));
+function rrAttach(){const row=rrRow();if(!row||!B||document.getElementById('rrb'))return;
+row.insertAdjacentHTML('afterend',`<button id="rrb" onclick="rrGo()">${B.rr?'引き直し済み':'お賽銭'+RR_COST+'で引き直す（1戦1回）'}</button> `);
+document.getElementById('rrb').disabled=!!B.rr||G.gold<RR_COST}
+window.rrGo=()=>{if(!B||B.rr||G.gold<RR_COST)return;const row=rrRow();if(!row)return;B.rr=1;G.gold-=RR_COST;
+row.innerHTML=rew(B.kind).map(id=>cardEl({id},`onclick="addC('${id}')"`)).join('');
+const hd=document.querySelector('#app .hd');if(hd)hd.outerHTML=head();
+const b=document.getElementById('rrb');if(b){b.disabled=true;b.textContent='引き直し済み'}};
+const _wRR=win;win=function(){_wRR();try{rrAttach()}catch(e){}};
+
+// --- 3) スペカ時間切れ：ブロックで最大50%まで軽減 ---
+tout=function(e,log){const d=Math.round((18+6*G.act)*DIFF[G.lv==null?1:G.lv].a),a=Math.min(Math.floor(d/2),Math.max(0,B.blk||0));
+B.blk-=a;const r=d-a;G.hp-=r;FL.push({p:1,v:r,a});
+log.push(e.n+'のスペルが時間切れ！'+d+'ダメージ'+(a?'（ブロックで'+a+'軽減）':''));shake()};
+
+// --- 4) 戦闘ログの色分け ---
+const LGH=[[/蒸気|爆発|猛毒|コンボ|奇跡|ドロー|陰陽玉|炉の熱|氷の欠片|月下|星屑|薬が効いた|賽銭箱|毒が染み/,'#ffe066'],[/スペルカード|時間切れ|蘇った|呪い|呢い|時を止めた|激しさ/,'#ff9a66'],[/跳ね返|無効|ボム|回避|軽減/,'#7fd0ff']];
+const lgFmt=s=>admE(s).split(' ').map(t=>{const h=LGH.find(x=>x[0].test(t));return h?`<span style="color:${h[1]};font-weight:700">${t}</span>`:t}).join(' ');
+function lgHL(){const el=document.querySelector('#app .row.es + .log');if(el&&B)el.innerHTML=lgFmt(B.log||'')}
+
+// --- 5) ご褒美：タイトル背景（実績で解放）／キャラのセリフ（そのキャラでクリアで解放） ---
+const BGS=[
+['def','標準','',''],
+['shr','博麗神社の夕焼け','異変解決','linear-gradient(180deg,#2b1530,#8a2c3a 58%,#e8a05a)'],
+['mst','霧の湖の朝霧','ノーダメージでボス撃破','linear-gradient(180deg,#1b2b3d,#4f7a94 60%,#bfe3ee)'],
+['scl','紅霧の夜','Hardでクリア','radial-gradient(ellipse at 50% 120%,#7a0f1e,#2a0a18 60%,#0d0612)'],
+['sak','白玉楼の桜','Lunatic以上でクリア','radial-gradient(#ffd1e8aa 2px,#0000 3px) 0 0/70px 70px,linear-gradient(180deg,#1d1330,#4a2a58 60%,#e9a8c8)'],
+['mon','永遠亭の満月','残機を失わずにクリア','radial-gradient(circle at 70% 25%,#fff6c8 0 6%,#e9d98a 7%,#2a2b55 22%,#0e1030)'],
+['sta','星降る夜','実績の達人','radial-gradient(#ffe 1px,#0000 1.6px) 0 0/46px 46px,radial-gradient(#fff8 1px,#0000 1.6px) 23px 23px/46px 46px,linear-gradient(#070720,#1b1252)'],
+['gen','幻想郷の境界','Extraでクリア','repeating-linear-gradient(45deg,#ffffff08 0 10px,#0000 10px 20px),linear-gradient(135deg,#1a0f2e,#5b2a86 50%,#0f0820)'],
+['rbw','虹色の異変','全員の声','conic-gradient(from 200deg at 50% 60%,#2a1040,#14385a,#14503a,#5a4a14,#5a1a2a,#2a1040)',1]];
+const bgOk=b=>!b[2]||AL().includes(b[2]);
+const bgCur=()=>{const b=BGS.find(x=>x[0]===SET.bg);return b&&bgOk(b)?b:BGS[0]};
+function bgApply(){let e=document.getElementById('tbg');if(!e){e=document.createElement('div');e.id='tbg';document.body.appendChild(e)}
+const b=bgCur();e.style.background=b[3]?'linear-gradient(#0000007a,#0000007a),'+b[3]:'';e.style.display=(b[3]&&document.getElementById('cv'))?'block':'none'}
+{const st=document.createElement('style');st.textContent='#tbg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none}';document.head.appendChild(st);
+new MutationObserver(bgApply).observe(document.getElementById('app'),{childList:true});bgApply()}
+
+const VC={
+r:['さっさと異変を解決するわよ','こんなところで負けてられないわ','ふう、これで一件落着ね'],
+m:['弾幕はパワーだぜ！','まだまだ、これからだぜ','ま、私にかかればこんなもんだぜ'],
+s:['時間は私の味方です','少々、手間取りましたわ','お掃除、完了です'],
+f:['あはは、遊びましょ！','まだ壊れないよ、まだ遊べる','もう終わりなの？つまんない'],
+y:['迷いは斬ります！','まだ、剣は折れていません','未熟者ですが、お役に立てました'],
+re:['運命は私に微笑むわ','この程度で、紅き吸血鬼が倒れるものか','当然の結末ね'],
+pc:['むきゅ…手短に済ませましょう','けほっ…もう少し持つはず','知識の勝利ね'],
+al:['人形たち、行きなさい','糸が…切れそう','準備した甲斐があったわ'],
+yu:['ふふ、さあ、桜の下で','あら、そろそろ危ないかしら','お腹が空いたわね'],
+ci:['あたいが最強だって見せてやる！','ま、まだ凍ってないもん！','ほらね、あたいったら最強ね！'],
+sn:['奇跡を起こしますよ！','ここからが、奇跡の出番です','常識に囚われなければ、こんなものです'],
+ud:['狂気の瞳、見せてあげる','師匠に怒られちゃう…','無事に任務完了です'],
+ka:['さあ、信仰を集めようか','神がこの程度で膝をつくか','風神の力、思い知ったかい'],
+su:['祟られたい奴は誰だい？','なかなかやるじゃないか','ケロちゃんの勝ちだね'],
+mo:['燃やし尽くしてやる','死なないんだ、焦ることはない','ふん、輝夜よりは楽だったな'],
+mj:['見えています、全て','持ち場は…まだ譲れません','任務、完了です'],
+ko:['ねえ、遊ぼうよ','あれ？私、どこにいるんだっけ','ふふ、気づいたらおわってた'],
+ay:['さあ、一番乗りで取材です！','こ、これはスクープ…にならないかも','見出しは決まりました！'],
+sa:['あなたの心、読ませてもらうわ','トラウマが…増えそうね','全て、想起済みよ']};
+const vcOn=k=>SET.vo!==0&&!!VC[k]&&AL().includes(CH[k].n+'でクリア');
+const VCN=()=>Object.keys(CH).filter(k=>AL().includes(CH[k].n+'でクリア')).length;
+function vcLine(i){const k=G.ch;if(!vcOn(k)||!B)return;B.log=(B.log||'')+' '+CH[k].n+'「'+VC[k][i]+'」';lgHL()}
+function vcPinch(){if(!B||!B.es||!G||!document.querySelector('#app .me')||!vcOn(G.ch))return;const r=G.hp/G.mhp;
+if(r<=.1&&!B.vq){B.vq=1;ach('紙一重の独白')}if(r<=.3&&!B.vp){B.vp=1;vcLine(1)}}
+const _rZ=render;render=function(){_rZ();try{lgHL();vcPinch()}catch(e){}};
+const _fVc=fight;fight=function(n,k){_fVc(n,k);try{if(B&&B.es&&(k===3||(G.act===0&&G.step<=1)))vcLine(0)}catch(e){}};
+const _oVc=over;over=function(ok){_oVc(ok);try{if(ok&&OVER&&vcOn(G.ch)){const p=document.querySelector('#app p');if(p)p.insertAdjacentHTML('afterend',`<p class="log" style="color:#ffd1e8">${CH[G.ch].n}「${VC[G.ch][2]}」</p>`)}}catch(e){}};
+
+AS('ご褒美','模様替え','タイトル背景を標準以外に変更する');
+AS('ご褒美','背景コレクター','隠し以外のタイトル背景を全て解放する');
+AS('ご褒美','声を聞く','いずれかのキャラのセリフを解放する');
+AS('ご褒美','全員の声','全キャラのセリフを解放する',1);
+AS('ご褒美','紙一重の独白','ピンチのセリフが解放済みのキャラで、HPが10%以下になる',1);
+AS('ご褒美','虹色の異変','秘密のタイトル背景を設定する',1);
+Object.assign(AHINT,{'全員の声':'幻想郷の住人すべてが、勝利を語り終えたとき。','紙一重の独白':'語るべき言葉を持つ者が、崖っぷちに立つ。','虹色の異変':'すべての声が揃うと、空の色が変わる。'});
+function rwCk(){const u=AL(),n=VCN();if(n>0)ach('声を聞く');if(n===Object.keys(CH).length)ach('全員の声');
+if(BGS.filter(b=>b[2]&&!b[4]).every(b=>u.includes(b[2])))ach('背景コレクター')}
+const _ckR=ck;ck=function(){_ckR();try{rwCk()}catch(e){}};
+
+window.setBg=id=>{SET.bg=id;setSave();bgApply();if(id!=='def')ach('模様替え');if(id==='rbw')ach('虹色の異変');window.__rwo=1;const y=scrollY;setView();scrollTo(0,y)};
+window.setVo=()=>{SET.vo=SET.vo===0?1:0;setSave();window.__rwo=1;const y=scrollY;setView();scrollTo(0,y)};
+const rwBlkH=()=>{const cur=bgCur()[0],sw=b=>b[3]?`<span style="display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid var(--ln);background:${b[3]}"></span>`:'';
+return`<details id="rwblk" ${window.__rwo?'open':''} ontoggle="window.__rwo=this.open"><summary class="log" style="cursor:pointer">ご褒美（背景・セリフ）</summary><div class="sr"><b>タイトル背景</b><div class="seg">${BGS.map(b=>bgOk(b)?`<button class="${cur===b[0]?'on':''}" onclick="setBg('${b[0]}')">${sw(b)}${b[1]}</button>`:`<button disabled>${b[4]?'？？？':b[1]+'（'+b[2]+'）'}</button>`).join('')}</div></div><div class="sr"><b>セリフ</b><button onclick="setVo()">${SET.vo===0?'OFF':'ON'}</button><span class="log">キャラでクリアすると、そのキャラのセリフが解放される（${VCN()}/${Object.keys(CH).length}）</span></div></details>`};
+const _svR=setView;setView=function(){_svR();try{const f=document.getElementById('fcblk');f?f.insertAdjacentHTML('beforebegin',rwBlkH()):$('#app').insertAdjacentHTML('beforeend',rwBlkH())}catch(e){}};
 
 title();
 </script></body></html>
