@@ -166,7 +166,7 @@ mb:{n:'無茶な魔力',c:0,d:{dmg:8,fire:1,hp:3},u:{dmg:11},ch:'m'},
 fc:{n:'複製魔法',c:1,d:{cp:1},u:{cp:2},ch:'m'},
 il:{n:'イリュージョンレーザー',c:2,d:{dmg:8,all:1,fire:1,draw:1},u:{dmg:11},ch:'m'}};
 const W={on:['陰陽玉','攻撃のダメージ+1。攻撃が50%で別の敵にも当たる'],hb:['封魔針の束','封魔針のダメージ+2'],hl:['ミニ八卦炉','火属性攻撃+75%'],br:['魔理沙の箒','毎ターン1枚多く引く'],sk:['星の欠片','星の光のダメージ+3'],ob:['お祓い棒','毎ターン最初の攻撃のダメージを半減'],pa:['パチュリーの魔導書','毎ターン手札+1枚。攻撃のダメージ+1'],gu:['グングニル','攻撃が全ての敵に当たる'],ice:['チルノの氷','攻撃時15%で敵を凍結'],yr:['レミリアの槍','20%で3倍ダメージ'],fan:['幽々子の扇','敵の攻撃力-1'],om:['博麗のお守り','最大HP+10'],mu:['魔法の森のキノコ','戦闘開始時、カード1枚を強化']};
-const CH={r:{n:'博麗霊夢',hp:70,w:'on',deck:'bz bz bz bz kk kk dm ms os os',t:'バランス型。戦闘開始時ブロック+8・攻撃+1。敵の行動後、残ったブロックの半分（切り上げ）を敵全体へのダメージにする'},m:{n:'霧雨魔理沙',hp:64,w:'hl',deck:'bz bz bz mp sl sl sl kk kk kr',t:'火力型。戦闘開始時にカードを1枚得る。ターン終了時に使い残した霊力1につき魔力チャージ+4（上限24）。次の攻撃カードの最初の1ヒットにチャージを加算し、0に戻る'}};
+const CH={r:{n:'博麗霊夢',hp:70,w:'on',deck:'bz bz bz bz kk kk dm ms os os',t:'バランス型。戦闘開始時ブロック+8・攻撃+1。敵の行動後、残ったブロックの3分の1（切り上げ・最大15）を敵全体へのダメージにする'},m:{n:'霧雨魔理沙',hp:64,w:'hl',deck:'bz bz bz mp sl sl sl kk kk kr',t:'火力型。戦闘開始時にカードを1枚得る。ターン終了時に使い残した霊力1につき魔力チャージ+4（上限24）。次の攻撃カードの最初の1ヒットにチャージを加算し、0に戻る'}};
 const E={
 妖精:{hp:20,mv:[['a',5],['a',5],['d',4]]},大妖精:{hp:30,mv:[['a',7],['d',6],['a',7]]},霧の湖の妖精:{hp:25,mv:[['a',3,2],['a',3,2],['d',5]]},
 チルノ:{hp:45,mv:[['a',8],['a',6,1,'f'],['d',8]]},ルーミア:{hp:70,mv:[['a',9],['b',2],['a',5,3],['d',10]]},
@@ -246,7 +246,7 @@ if(ex>0)out+=cv(ex,d.fire,0,0,0,0,0,0);
 const f=d.fire||TAG[id]==='f',m=G.ch==='pc'?2:1;
 if(!d.all&&!d.rnd){if(f&&e.frz)out+=6*m;if(f&&(e.p||0)>0)out+=(e.p||0)*2*m}
 return out}
-const VER='trio-1',BUILD=60;
+const VER='trio-1.1',BUILD=65;
 function verSave(){try{if(typeof G!=='undefined'&&G){localStorage.setItem('tdk',JSON.stringify(G));if(typeof B!=='undefined'&&B&&B.es&&B.es.some(e=>e.hp>0))localStorage.setItem('tdb',JSON.stringify({G,B}))}}catch(e){}}
 function verForce(nv){if(document.getElementById('verb'))return;verSave();let n=10;const d=document.createElement('div');d.id='verb';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:200;background:#2a1e4f;color:#ffe9a8;border-bottom:2px solid #e8c468;padding:8px 10px;font-size:14px;text-align:center';d.innerHTML='新しいバージョン（'+nv+'）があります。<b id="vern">'+n+'</b>秒後にリロードします。戦闘は保存済みなので、リロード後「つづきから」で再開できます。 <button onclick="location.reload()" style="margin-left:8px;padding:4px 12px">今すぐリロード</button>';document.body.appendChild(d);const iv=setInterval(()=>{n--;const e=document.getElementById('vern');if(e)e.textContent=n;if(n<=0){clearInterval(iv);verSave();location.reload()}},1000);setTimeout(()=>{clearInterval(iv);verSave();location.reload()},10000)}
 function verNewer(a,b){const na=parseInt((String(a).match(/(\d+)\s*$/)||[])[1]),nb=parseInt((String(b).match(/(\d+)\s*$/)||[])[1]);if(!isNaN(na)&&!isNaN(nb))return na>nb;return a!==b}
@@ -1807,6 +1807,7 @@ me.insertAdjacentHTML('afterend',`<div class="rlbar" style="--rc:${RLC[i]}" data
 /* ===== notice-1: 更新情報の表示／ヘカーティアの立ち絵 ===== */
 IMG.he='portrait-v10-hecatia.webp';
 const NEWS=[
+{v:'trio-1.1',b:65,t:['霊夢：残ったブロックから敵全体へ与えるダメージを「半分」から「3分の1（切り上げ・最大15）」に調整']},
 {v:'trio-1',b:60,t:['霊夢：敵の行動後に残ったブロックの半分（切り上げ）が、敵全体へのダメージになる。専用カード「夢想封印・散」「二重大結界」を追加','魔理沙：使い残した霊力が「魔力チャージ」になり、次の攻撃の最初の1ヒットを強化する。専用カード4枚（ファイナルマスタースパークへの進化を含む）を追加','咲夜：行動不能の敵がいる間は確定会心。1ターンに6枚以上使うと幻影ナイフを得る。専用カード「静止した世界」「時を縫う刃」を追加']},
 {v:'energy-1',b:55,t:['次のターンの霊力が増えるとき、表示が「次霊力--1」になっていた不具合を修正（緑色で「次霊力+1」と表示）']},
 {v:'eirin-1',b:50,t:['新キャラ「八意永琳」を追加。薬カードで「副作用」が溜まり、4以上の間は攻撃が強くなる（代わりに次のターン開始時に霊力-1）','専用カード12枚、戦闘中に生成される秘薬4種、初期武器「薬塗りの弓」','フランドール：狂気の効果を「単発攻撃のダメージ+3・多段攻撃は1ヒットにつき+1」に変更']},
@@ -1942,7 +1943,7 @@ Object.assign(SPN,{rr2:['夢境「二重大結界」','#ffffff','rings'],ma2:['�
 
 // --- 霊夢：敵の行動後に残ったブロックの半分（切り上げ）を敵全体へ ---
 const _tRe=turn;turn=function(f){
-if(!f&&B&&B.fromEnd&&G&&G.ch==='r'&&B.es&&(B.blk||0)>0&&alive().length){B.fromEnd=0;const v=Math.ceil(B.blk/2);
+if(!f&&B&&B.fromEnd&&G&&G.ch==='r'&&B.es&&(B.blk||0)>0&&alive().length){B.fromEnd=0;const v=Math.min(15,Math.ceil(B.blk/3));
 alive().forEach(e=>hit(e,v,0));B.log=(B.log||'')+' 博麗の結界：残ったブロック'+B.blk+'→全体に'+v+'ダメージ';
 if(!alive().length)return win()}
 if(B)B.fromEnd=0;_tRe(f)};
