@@ -174,9 +174,9 @@ const E={
 パチュリー:{hp:50,mv:[['a',9,1,'p'],['b',2],['a',12]]},レミリア:{hp:90,mv:[['a',12],['a',6,3],['b',3],['a',16]]},
 幽霊:{hp:40,mv:[['a',9,1,'x'],['a',9,1,'x'],['b',1]]},妖夢:{hp:65,mv:[['a',8,2],['d',8],['a',14]]},紫:{hp:70,mv:[['a',10],['b',3],['a',6,2,'f'],['d',10]]},
 幽々子:{hp:120,mv:[['a',14],['a',7,3],['b',3],['a',20,1,'x']]}};
-const ACT=[{n:'博麗神社〜霧の湖',len:8,N:['妖精','大妖精','霧の湖の妖精'],El:['チルノ'],B:'ルーミア'},
+const ACT=new Proxy([{n:'博麗神社〜霧の湖',len:8,N:['妖精','大妖精','霧の湖の妖精'],El:['チルノ'],B:'ルーミア'},
 {n:'魔法の森〜紅魔館',len:9,N:['森のキノコ','小悪魔'],El:['美鈴','パチュリー'],B:'レミリア'},
-{n:'白玉楼〜永遠亭',len:10,N:['幽霊','幽霊'],El:['妖夢','紫'],B:'幽々子'}];
+{n:'白玉楼〜永遠亭',len:10,N:['幽霊','幽霊'],El:['妖夢','紫'],B:'幽々子'}],{get(t,p){if(typeof p==='string'&&/^\d+$/.test(p)){const i=+p;if(i>=4&&!t[i])t[i]=endAct(t,i);return t[i]}return t[p]}});
 // ---- 共通 ----
 let G,B;
 const has=id=>G.w.includes(id);
@@ -249,7 +249,7 @@ if(ex>0)out+=cv(ex,d.fire,0,0,0,0,0,0);
 const f=d.fire||TAG[id]==='f',m=G.ch==='pc'?2:1;
 if(!d.all&&!d.rnd){if(f&&e.frz)out+=6*m;if(f&&(e.p||0)>0)out+=(e.p||0)*2*m}
 return out}
-const VER='patch-110',BUILD=110;
+const VER='endless-3',BUILD=125;
 function verSave(){try{if(typeof G!=='undefined'&&G){localStorage.setItem('tdk',JSON.stringify(G));if(typeof B!=='undefined'&&B&&B.es&&B.es.some(e=>e.hp>0))localStorage.setItem('tdb',JSON.stringify({G,B}))}}catch(e){}}
 function verForce(nv){if(document.getElementById('verb'))return;verSave();let n=10;const d=document.createElement('div');d.id='verb';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:200;background:#2a1e4f;color:#ffe9a8;border-bottom:2px solid #e8c468;padding:8px 10px;font-size:14px;text-align:center';d.innerHTML='新しいバージョン（'+nv+'）があります。<b id="vern">'+n+'</b>秒後にリロードします。戦闘は保存済みなので、リロード後「つづきから」で再開できます。 <button onclick="location.reload()" style="margin-left:8px;padding:4px 12px">今すぐリロード</button>';document.body.appendChild(d);const iv=setInterval(()=>{n--;const e=document.getElementById('vern');if(e)e.textContent=n;if(n<=0){clearInterval(iv);verSave();location.reload()}},1000);setTimeout(()=>{clearInterval(iv);verSave();location.reload()},10000)}
 function verNewer(a,b){const na=parseInt((String(a).match(/(\d+)\s*$/)||[])[1]),nb=parseInt((String(b).match(/(\d+)\s*$/)||[])[1]);if(!isNaN(na)&&!isNaN(nb))return na>nb;return a!==b}
@@ -311,7 +311,7 @@ function shopV(){const s=G.sh;$v(head()+`<h2>商店</h2><div class="row">${s.cs.
 <div class="row">${s.w?`<button onclick="buyW()" ${G.gold<120?'disabled':''}>${W[s.w][0]}（${W[s.w][1]}）120</button>`:''}<button onclick="rmV()" ${G.gold<s.rm?'disabled':''}>カードを削除 ${s.rm}</button></div><button class="pri" onclick="map()">店を出る</button>`)}
 function buyC(i){G.gold-=50;G.deck.push({id:G.sh.cs[i]});G.sh.cs[i]=0;shopV()}
 function buyW(){G.gold-=pr(120);getWS(G.sh.w);G.sh.w=null;shopV()}
-function getWS(k){const r=addW(k);if(k==='om'){G.mhp+=10;G.hp+=10}return r}
+function getWS(k){const r=addW(k);if(k==='om'){G.mhp+=10;G.hp+=10}G.lw=k;return r}
 function rmV(){$v(head()+`<h2>削除するカード</h2><div class="row">${G.deck.map((o,i)=>cardEl(o,`onclick="G.gold-=G.sh.rm;G.sh.rm+=25;G.deck.splice(${i},1);shopV()"`)).join('')}</div><button onclick="shopV()">戻る</button>`)}
 function event(ev){if(ev===undefined)ev=pickEv();if(ev>1)return evx(ev);
 if(ev===0)$v(head()+`<h2>神社の賽銭箱</h2><p>お賽銭を捧げると祝福があるという。</p><div class="ch"><button onclick="G.gold-=20;G.mhp+=6;G.hp+=6;map()" ${G.gold<20?'disabled':''}>20捧げる（最大HP+6）</button><button onclick="map()">通り過ぎる</button></div>`);
@@ -459,8 +459,13 @@ while(out.filter(isCh).length<need){const L=wp(P.filter(k=>isCh(k)&&!out.include
 while(out.length<n){const L=wc(P.filter(k=>!out.includes(k)));if(!L.length)break;out.push(pick(L))}
 return shuf(out)}
 const PR={c:40,u:60,r:90};
-function shop(){G.rm=G.rm||0;const xs=Object.keys(EXH).filter(k=>!has(k));G.sh={cs:rew(0),w:wpool().length?pick(wpool()):null,x:xs.length?pick(xs):null};shopV()}
-function shopV(){const s=G.sh,rc=rmCost(),full=G.w.length>=WMAX&&(s.w||s.x);$v(head()+`<h2>商店</h2>${G.act?`<p class="log">章が進み物価が上がっている（+${G.act*10}%）</p>`:''}<div class="row">${s.cs.map((id,i)=>id?`<div>${cardEl({id},`onclick="buyC(${i})"`,G.gold<pr(PR[RA(id)])?'disabled':'')}<div class="log">${pr(PR[RA(id)])}</div></div>`:'').join('')}</div><div class="row">${s.w?`<button onclick="buyW()" ${G.gold<pr(120)?'disabled':''}>${W[s.w][0]}（${W[s.w][1]}）${pr(120)}</button>`:''}${s.x?`<button onclick="buyX()" ${G.gold<pr(EXH[s.x])?'disabled':''}>展示品「${W[s.x][0]}」（${W[s.x][1]}）${pr(EXH[s.x])}</button>`:''}<button onclick="rmV()" ${G.gold<rc?'disabled':''}>カードを削除 ${rc||'無料'}</button></div>${full?'<p class="log">武器は10個まで。買うと古い武器と交換になる</p>':''}<button class="pri" onclick="map()">店を出る</button>`)}
+function shopCards(){const P=pool(),wt={c:6,u:3,r:1};
+const draw=(ids,n)=>{const a=ids.slice(),o=[];while(o.length<n&&a.length){const L=[];a.forEach((k,i)=>{for(let j=0;j<wt[RA(k)];j++)L.push(i)});o.push(a.splice(pick(L),1)[0])}return o};
+const g=draw(P.filter(k=>!C[k].ch),5),s=draw(P.filter(k=>C[k].ch),5);return{cs:g.concat(s),ng:g.length}}
+function shop(){G.rm=G.rm||0;const xs=Object.keys(EXH).filter(k=>!has(k));G.sh={...shopCards(),w:wpool().length?pick(wpool()):null,x:xs.length?pick(xs):null};shopV()}
+function shopRows(s){const cr=(arr,off)=>arr.map((id,i)=>id?`<div>${cardEl({id},`onclick="buyC(${i+off})"`,G.gold<pr(PR[RA(id)])?'disabled':'')}<div class="log">${pr(PR[RA(id)])}</div></div>`:'').join('');
+return s.ng?`<div class="log">汎用</div><div class="row">${cr(s.cs.slice(0,s.ng),0)}</div><div class="log">専用</div><div class="row">${cr(s.cs.slice(s.ng),s.ng)}</div>`:`<div class="row">${cr(s.cs,0)}</div>`}
+function shopV(){const s=G.sh,rc=rmCost(),full=G.w.length>=WMAX&&(s.w||s.x);$v(head()+`<h2>商店</h2>${G.act?`<p class="log">章が進み物価が上がっている（+${G.act*10}%）</p>`:''}${shopRows(s)}${(s.w||s.x)?wboxes([s.w,s.x].filter(Boolean)):''}<div class="row">${s.w?`<button onclick="buyW()" ${G.gold<pr(120)?'disabled':''}>${W[s.w][0]}を買う ${pr(120)}</button>`:''}${s.x?`<button onclick="buyX()" ${G.gold<pr(EXH[s.x])?'disabled':''}>展示品「${W[s.x][0]}」を買う ${pr(EXH[s.x])}</button>`:''}<button onclick="rmV()" ${G.gold<rc?'disabled':''}>カードを削除 ${rc||'無料'}</button></div>${full?'<p class="log">武器は10個まで。買うと古い武器と交換になる</p>':''}<button class="pri" onclick="map()">店を出る</button>`)}
 function buyC(i){const id=G.sh.cs[i];G.gold-=pr(PR[RA(id)]);G.deck.push({id});G.sh.cs[i]=0;shopV()}
 function rmV(){$v(head()+`<h2>削除するカード</h2><div class="row">${G.deck.map((o,i)=>cardEl(o,`onclick="doRm(${i})"`)).join('')}</div><button onclick="shopV()">戻る</button>`)}
 Object.assign(E,{リグル:{hp:28,mv:[['a',5],['a',4,2],['d',5]]},橙:{hp:32,mv:[['a',6],['a',3,3]]},ミスティア:{hp:48,mv:[['a',4,3],['a',9],['d',8]]},人形:{hp:32,mv:[['a',7],['d',5]]},アリス:{hp:55,mv:[['a',8],['b',2],['a',6,2]]},咲夜:{hp:60,mv:[['a',4,3],['d',8],['a',14,1,'x']]},鈴仙:{hp:42,mv:[['a',5,2],['a',9],['d',6]]},妹紅:{hp:70,mv:[['a',12],['b',3],['a',8,2]]}});
@@ -481,7 +486,7 @@ function evx(n){const h=head();
 if(n===2)$v(h+`<h2>神社の宴会</h2><p>霊夢が宴会を開いている。</p><div class="ch"><button onclick="heal(Math.ceil(G.mhp*.3));G.hang=1;map()">飲む（HP30%回復・次の戦闘で霊力-1）</button><button onclick="G.gold+=20;map()">遠慮する（お賽銭+20）</button></div>`);
 else if(n===3)$v(h+`<h2>慧音の授業</h2><p>歴史を学べば、スペルも磨かれる。</p><div class="row">${G.deck.map((c,i)=>c.up?'':cardEl(c,`onclick="G.deck[${i}].up=1;map()"`)).join('')}</div><button onclick="map()">受けない</button>`);
 else if(n===4)$v(h+`<h2>Pアイテムの山</h2><p>妖精の罠かもしれない。</p><div class="ch"><button onclick="G.mhp=Math.max(20,Math.ceil(G.mhp/2));G.hp=Math.min(G.hp,G.mhp);G.lives=Math.min(4,G.lives+1);map()" ${G.lives>=4||G.mhp<=20?'disabled':''}>拾う（最大HP半分・残機+1）</button><button onclick="map()">無視する</button></div>`);
-else if(n===5)$v(h+`<h2>守矢神社</h2><p>早苗が参拝を勧めてくる。</p><div class="ch"><button onclick="G.gold-=40;getWS(pick(wpool()));map()" ${G.gold<40||!wpool().length?'disabled':''}>お賽銭40で祈る（ランダム武器）</button><button onclick="map()">通り過ぎる</button></div>`);
+else if(n===5){G.evw=wpool().length?pick(wpool()):null;$v(h+`<h2>守矢神社</h2><p>早苗が参拝を勧めてくる。祈れば、この武器が授かるという。</p>${G.evw?wboxes([G.evw]):''}<div class="ch"><button onclick="evRW(40,0)" ${G.gold<40||!G.evw?'disabled':''}>お賽銭40で祈る</button><button onclick="map()">通り過ぎる</button></div>`)}
 else $v(h+`<h2>永遠亭の薬師</h2><p>永琳が怪しい薬を差し出す。</p><div class="ch"><button onclick="G.gold-=30;G.mhp+=8;G.hp+=8;map()" ${G.gold<30?'disabled':''}>薬を買う30（最大HP+8）</button><button onclick="map()">断る</button></div>`)}
 const FX=()=>$('#fx')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'fx'}));
 function fxEl(h,ms){const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;FX().appendChild(e);setTimeout(()=>e.remove(),ms);return e}
@@ -525,7 +530,7 @@ const Q={妖精:'ちょっと遊んであげる',大妖精:'えっと…がん�
 const atkName=e=>{const[k,v,t=1,x]=e.i;return k!=='a'?'':(x==='x'?'レーザー':x==='f'?'氷弾':x==='p'?'毒弾':t>=4?'弾幕':t===3?'ばら撒き弾':t===2?'二連弾':v>=15?'大玉弾':'通常弾')+'・'};
 function bul(L){const c=`hsl(${[...L[0].n].reduce((a,x)=>a+x.charCodeAt(0),0)%360},90%,65%)`,n=Math.min(40,6+L.reduce((a,e)=>a+(e.i[2]||1)*3,0));for(let i=0;i<n;i++)fxEl(`<div class="bu" style="--c:${c};left:${R(100)}%;animation-delay:${R(500)}ms"></div>`,1700)}
 const AN=['紅霧異変','紅魔館の主','春雪・永夜異変'];
-const _m2=map;map=function(){_m2();if(G.step===0&&G.ab!==G.act&&G.act<4){G.ab=G.act;fxQ(()=>fxBn(`第${G.act+1}章「${AN[G.act]}」`,'#d1343f'),1500)}};
+const _m2=map;map=function(){_m2();if(G.step===0&&G.ab!==G.act){G.ab=G.act;fxQ(()=>fxBn(`第${G.act+1}章「${AN[G.act]||'果てなき幻想'}」`,'#d1343f'),1500)}};
 CH.s={n:'十六夜咲夜',hp:65,w:'gk',deck:'kt kt kt kt tz kk kk kk md md',t:'テクニカル型。戦闘に1回、時操りで敵の行動を1ターン止める。行動不能の敵がいる間は確定会心。1ターンに6枚以上使うと幻影ナイフを1枚得る'};
 Object.assign(W,{gk:['銀ナイフ','クリティカル率+20%'],ep:['メイドのエプロン','戦闘開始時ブロック+5'],wt:['懐中時計','戦闘に1回、時操りが使える'],bsk:['ボムの設計図','戦闘開始時ボム+1']});
 Object.assign(C,{
@@ -578,7 +583,6 @@ function tout(e,log){const d=Math.round((18+6*G.act)*DIFF[G.lv==null?1:G.lv].a);
 E.八雲紫={hp:140,mv:[['a',12],['b',3],['a',8,3],['d',14]],sp:{at:.5,n:'「深弾幕結界 -夢幻泡影-」',mv:[['a',8,4],['a',26,1,'x'],['b',3]]}};
 SC.八雲紫=['#b06ad8','rings'];Q.八雲紫='幻想郷は全てを受け入れるのよ';
 ACT[3]={n:'幻想郷の境界',len:6,N:['幽霊','鈴仙','小傘'],El:['妹紅','輝夜','永琳'],B:'八雲紫'};AN.push('幻想郷の境界');
-for(let i=4;i<40;i++)ACT[i]={...ACT[i%4]};
 const _o4=over;over=function(ok){_o4(ok);if(ok){const b=document.createElement('button');b.textContent='エンドレスモードへ';b.style.marginLeft='8px';b.onclick=()=>{OVER=0;G.endless=1;G.step=0;G.hp=G.mhp;map()};$('#app').appendChild(b)}};
 let AC,MUTE=0;
 function snd(k){if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const P={hit:[[260,.09,'square',.1,-150]],blk:[[700,.12,'sine',.12,-250]],dmg:[[140,.2,'sawtooth',.12,-80]],freeze:[[1400,.35,'sine',.08,-900]],beam:[[180,.5,'sawtooth',.08,500]],slash:[[1000,.14,'sawtooth',.08,-800]],rings:[[420,.4,'sine',.1,400]],petals:[[600,.3,'triangle',.07,200]],rain:[[900,.3,'triangle',.06,-400]],time:[[330,.6,'sine',.1,-250]],dark:[[70,.6,'sine',.15,0]],spell:[[330,.18,'sawtooth',.07,0],[495,.4,'sawtooth',.07,250]]}[k]||[];P.forEach(([f,d,ty,v,s],i)=>{const t=AC.currentTime+i*.12,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(Math.max(30,f+s),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(MGN());o.start(t);o.stop(t+d)})}catch(e){}}
@@ -651,7 +655,7 @@ const _e3=evx;evx=function(n){if(n<10)return _e3(n);const h=head();
 if(n===10){$v(h+`<h2>神社のおみくじ</h2><p>運試し。</p><div class="ch"><button onclick="omi()">引く</button><button onclick="map()">やめる</button></div>`);fxBn('神社のおみくじ','#ffb7d5')}
 else if(n===11){$v(h+`<h2>河童の取引</h2><p>交換するカードを選ぶ。ランダムなカードと取り替えてくれる。</p><div class="row">${G.deck.map((c,i)=>cardEl(c,`onclick="G.deck[${i}]={id:pick(pool())};map()"`)).join('')}</div><button onclick="map()">断る</button>`);fxBn('河童の取引','#5ad1d1')}
 else if(n===12){$v(h+`<h2>地底の温泉</h2><p>HPを40%回復できるが、次の戦闘の敵が少し強くなる。</p><div class="ch"><button onclick="heal(Math.ceil(G.mhp*.4));G.onsen=1;map()">入る</button><button onclick="map()">通り過ぎる</button></div>`);fxBn('地底の温泉','#ff9e6b')}
-else{$v(h+`<h2>月の都</h2><p>月の民が、HP12と引き換えに武器をくれるという。</p><div class="ch"><button onclick="G.hp-=12;getWS(pick(wpool()));map()" ${G.hp<=12||!wpool().length?'disabled':''}>受け取る（HP-12）</button><button onclick="map()">断る</button></div>`);fxBn('月の都','#cfd8ff')}};
+else{G.evw=wpool().length?pick(wpool()):null;$v(h+`<h2>月の都</h2><p>月の民が、HP12と引き換えにこの武器をくれるという。</p>${G.evw?wboxes([G.evw]):''}<div class="ch"><button onclick="evRW(0,12)" ${G.hp<=12||!G.evw?'disabled':''}>受け取る（HP-12）</button><button onclick="map()">断る</button></div>`);fxBn('月の都','#cfd8ff')}};
 function omi(){const r=R(3);if(r===0){G.bless=1;G.msg='大吉！次の戦闘で攻撃+2'}else if(r===1){G.gold+=30;G.msg='中吉。お賽銭+30'}else{G.deck.push({id:curseRand()});G.msg='凶…デッキに呪いが入った（削除は休憩所・図書館・商店で）'}$v(head()+`<p>${G.msg}</p><button onclick="map()">進む</button>`)}
 function rmR(){$v(head()+`<h2>削除するカード</h2><div class="row">${G.deck.map((c,i)=>cardEl(c,`onclick="rstRm(${i})"`)).join('')}</div><button onclick="rest()">戻る</button>`)}
 document.addEventListener('keydown',e=>{if(!document.querySelector('#app .me'))return;if(e.key==='Enter')endTurn();else if(/^[1-9]$/.test(e.key))play(+e.key-1)});
@@ -671,7 +675,7 @@ Object.assign(W,{xs:['八意印の薬箱','毎ターン開始時HP3回復'],xk:[
 function addW(k){G.w.push(k);if(k==='dgF'){G.mhp=Math.max(10,G.mhp-10);G.hp=Math.min(G.hp,G.mhp)}applyW1(k);return null}
 const actMul=a=>{let s=1;for(let i=0;i<a;i++)s+=[.12,.2,.3][Math.min(2,Math.floor(i/4))];return s};
 const restRate=()=>{const l=Math.floor((G.act||0)/4);return l>=2?.1:l===1?.2:.3};
-const pr=b=>Math.round(b*(1+.1*(G.act||0)+(G.mods&&G.mods.includes('pc')?.25:0))/5)*5;
+const pr=b=>Math.round(b*(1+.1*(G.act||0)+(hasM('pc')?.25:0))/5)*5;
 const rmCost=()=>G.rc!=null?G.rc:(G.rm||0)*25;
 function doRm(i){const c=rmCost();G.gold-=c;G.rc=c+(G.act>=2?50:25);G.rm=(G.rm||0)+1;G.deck.splice(i,1);shopV()}
 function buyX(){const k=G.sh.x;G.gold-=pr(EXH[k]);getWS(k);G.sh.x=null;shopV()}
@@ -880,6 +884,7 @@ const MAN=`<h3>目的</h3><p>4つの章（博麗神社〜霧の湖／魔法の�
 <h3>武器</h3><p>持っている間ずっと効く装備。個数に上限はない。代償つき武器は強力だが、何かを犠牲にする。</p>
 <h3>残機と難易度</h3><p>倒れると残機を1つ消費し、HP50%で復活する。難易度はEasy / Normal / Hard / Lunatic / Extra。上げるほど敵が強く、残機が減る。</p>
 <h3>演出</h3><p>ダメージ表示の大きさ、敵のやられ演出、属性反応・コンボ・お賽銭獲得のエフェクトと効果音がある。タイトル画面の「演出」ボタンでON/OFFできる。</p>
+<h3>エンドレス</h3><p>4章のボスを倒した後に挑戦できる。章に上限はなく、進むほど敵が強くなる。章ごとにマップの長さ・敵の顔ぶれ・ボスが変わる。5章目以降は、章の初めにランダムな2つの「変異」（ルール変更）から1つを選ぶ。また、章の初めに任意の「契約」を受けられ、達成するとお賽銭・カード強化・武器がもらえる。</p>
 <h3>図鑑</h3><p>カードは最初から全て見られる（まだ見ていないカードは薄く表示）。カード図鑑では、検索・絞り込み（種類・レア度・コスト・流派・特性）・最大3段の並び替えができる。武器は手に入れる（または商店で見る）まで効果が伏せられる。記録はこの端末のブラウザに保存される。</p>`;
 function cxSynHTML(){const x=cxLoad();return SYN.map(a=>x.s[a[0]]?`<div style="padding:6px 10px;background:var(--pn);border-left:3px solid var(--gold);margin:4px 0"><b>${a[1]}</b><br><span class="log">${a[3]}</span></div>`:`<div style="padding:6px 10px;background:var(--pn);border-left:3px solid var(--ln);margin:4px 0"><b>？？？</b><br><span class="log">ヒント：${a[2]}</span></div>`).join('')}
 function cxDraw(keep){let m=document.getElementById('cxo');if(!m){m=document.createElement('div');m.id='cxo';m.style.cssText='position:fixed;inset:0;background:#000e;z-index:65;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))';document.body.appendChild(m)}
@@ -1092,7 +1097,7 @@ applySet();
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},LW=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const MODS=[['hp','脆い体','最大HP-15%'],['eh','増援','敵のHP+20%'],['ea','猛攻','敵の攻撃力+15%'],['gd','貧乏神','戦闘勝利のお賽銭-30%'],['pc','物価高','商店の価格+25%'],['pg','毒の霧','戦闘開始時に毒3'],['ft','疲労','毎ターンの霊力-1']];
 const CHARMS=[[0,'なし','',0],[1,'小さな加護','最大HP+3',10],[2,'お賽銭の加護','開始時お賽銭+50',25],[3,'星の導き','開始時にアンコモンのカード1枚',50],[4,'博麗の加護','最大HP+6・お賽銭+30',80],[5,'幻想郷の祝福','最大HP+5・お賽銭+60・アンコモン1枚',120]];
-const nAch=()=>AL().length,hasM=m=>!!(G&&G.mods&&G.mods.includes(m));
+const nAch=()=>AL().length,hasM=m=>!!(G&&((G.mods&&G.mods.includes(m))||G.mut===m));
 // 実績の追加(追加条件・デイリー)
 AS('追加条件','追加条件でクリア','追加条件を1つ以上つけてクリア');AS('追加条件','三重苦','追加条件を3つ以上つけてクリア');AS('追加条件','修羅の道','追加条件を5つ以上つけてクリア',1);AS('追加条件','全条件制覇','追加条件を7つ全てつけてクリア',1);
 T('デイリー','dly',[[1,'今日の挑戦者'],[7,'日課'],[30,'毎日が異変']],t=>'デイリーチャレンジに'+t+'日挑戦');T('デイリー','dlyw',[[1,'今日の解決者'],[7,'週間皆勤'],[30,'月間皆勤']],t=>'デイリーチャレンジを'+t+'日クリア');
@@ -1194,7 +1199,7 @@ h+=admSeedH();if(!admInB())return h+'<p class="log">敵・手札の操作は戦�
 return h+'<h3>敵</h3>'+admS('aes',[['*','全員'],...B.es.map((e,i)=>[i,e.n+' '+Math.max(0,e.hp)+'/'+e.m])],ADM.es||'*')+' HP '+admI('ahp',ADM.hp)+admB('ehp','HP指定')+admB('ekill','即死')+admB('eblk','ブロック0')+admB('eatk','攻撃力0')+'<h3>手札に追加</h3>'+admS('acd',cards,ADM.cid||'bz')+' <label><input id="aup" data-c="aup" type="checkbox" '+(ADM.up?'checked':'')+'>強化</label>'+admB('hadd','追加')+admPWH()+'<h3>カード別ダメージ</h3>'+admB('logexp','ログをテキスト化')+'<div id="alg" class="log"></div>'}
 const DL=`<h3>デイリー</h3>現在: ${dFmt(ADM.dseed||dSeed())} 日付(YYYYMMDD)${admI('ads',ADM.dseed||dSeed(),90)}${admB('dset','変更')}${admB('dclr','今日に戻す')}${admB('dview','チャレンジ画面を開く')}`;if(t==='p'&&!admHasG())return DL+NG;if(!admHasG())return NG;
 if(t==='d')return'<h3>カード追加</h3>'+admS('acd',cards,ADM.cid||'bz')+' <label><input id="aup" data-c="aup" type="checkbox" '+(ADM.up?'checked':'')+'>強化</label>'+admB('cadd','デッキへ追加')+'<div>'+G.deck.map((o,i)=>`<span style="display:inline-block;border:1px solid var(--ln);margin:2px;padding:1px 4px">${admE(cs(o).n)} ${admB('cup:'+i,o.up?'強化解除':'強化')}${admB('cdel:'+i,'削除')}</span>`).join('')+'</div><h3>武器</h3>'+admS('awp',Object.keys(W).map(k=>[k,W[k][0]]),ADM.wid||'on')+admB('wadd','付与')+'<div>'+G.w.map((k,i)=>`<span style="display:inline-block;border:1px solid var(--ln);margin:2px;padding:1px 4px">${admE((W[k]||[k])[0])}${admB('wdel:'+i,'×')}</span>`).join('')+'</div><h3>数値</h3>お賽銭'+admI('ag',G.gold)+' 残機'+admI('al2',G.lives)+' 最大HP'+admI('am',G.mhp)+' HP'+admI('ah',G.hp)+admB('anum','設定')+admPreH();
-if(t==='p')return`<h3>章・ノード移動</h3>章(1〜40，5以上はエンドレス)${admI('aact',G.act+1,50)}${admB('jmp','章の最初へ')}${admB('jboss','ボス直行')}${admB('map','マップへ戻る')}<h3>戦闘開始（現在の章の敵）</h3>${admB('fn','通常')}${admB('fe','エリート')}${admB('fb','ボス')}${DL}`;
+if(t==='p')return`<h3>章・ノード移動</h3>章(5以上はエンドレス)${admI('aact',G.act+1,50)}${admB('jmp','章の最初へ')}${admB('jboss','ボス直行')}${admB('map','マップへ戻る')}<h3>戦闘開始（現在の章の敵）</h3>${admB('fn','通常')}${admB('fe','エリート')}${admB('fb','ボス')}${DL}`;
 return''}
 function admBody2(){const t=ADMT;if(t==='s'){const a=LS('tda',[]),all=ALL(),c=cxLoad(),h=LS('tdr',[]),st=Object.entries(sLoad()).filter(([k,v])=>typeof v==='number');return`<h3>実績 (${a.length}/${all.length})</h3>${admS('aan',all.map(x=>[x.n,x.n]),ADM.aan||'')}${admB('aadd','解除')}${admB('adel','ロック戻し')}${admB('aall','全解除')}${admB('ckall','今の統計で全判定')}${admB('aclr','全リセット(tda)')}<div class="log">解除済み: ${a.map(admE).join(' / ')||'なし'}</div><div class="log">※統計が条件を満たしていると、次の判定で再解除されます</div><h3>統計 (tds)</h3><div class="log">${st.map(([k,v])=>admE(k)+'='+v).join('　')}</div>${admI('ask','maxhit',90)}=${admI('asv','',80)}${admB('sset','統計を設定')}${admB('sclr','統計を消去(tds)')}<h3>図鑑 カード${Object.keys(c.c).length} 武器${Object.keys(c.w).length} シナジー${Object.keys(c.s).length}</h3>${admB('cxall','全解放')}${admB('cxclr','リセット(tdz)')}<h3>履歴 (tdr ${h.length}件)</h3><div class="log">${h.slice(0,10).map(r=>admE(JSON.stringify(r))).join('<br>')}</div>${admB('hclr','履歴を消去(tdr)')}`}
 const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^td/.test(k)&&k!=='tdp')ks.push(k)}
@@ -1224,7 +1229,7 @@ case'cdel':G.deck.splice(+x,1);break;
 case'wadd':addW(admV('awp'));if(B&&B.es)render();break;
 case'wdel':G.w.splice(+x,1);break;
 case'anum':ADM._s=1;G.gold=Math.min(999,+admV('ag')||0);G.lives=Math.max(0,+admV('al2')||0);G.mhp=Math.max(1,+admV('am')||1);G.hp=Math.min(G.mhp,Math.max(1,+admV('ah')||1));ADM._s=0;ADMM='設定しました（画面は次の遷移で反映）';break;
-case'jmp':case'jboss':{const n=Math.max(0,Math.min(39,(+admV('aact')||1)-1));G.act=n;if(n>=4)G.endless=1;G.step=f==='jboss'?ACT[n].len:0;G.mp=null;admClose();map();return}
+case'jmp':case'jboss':{const n=Math.max(0,Math.min(9999,(+admV('aact')||1)-1));G.act=n;if(n>=4)G.endless=1;G.step=f==='jboss'?ACT[n].len:0;G.mp=null;admClose();map();return}
 case'map':admClose();map();return;
 case'fn':case'fe':case'fb':{const A=ACT[G.act];admClose();fight(f==='fn'?pick(A.N):f==='fe'?pick(A.El):A.B,f==='fn'?0:f==='fe'?1:3);return}
 case'adel':LW('tda',LS('tda',[]).filter(n=>n!==admV('aan')));break;
@@ -1358,23 +1363,23 @@ const _tCs=turn;turn=function(f){if(B)B.ncp=0;_tCs(f);try{if(B&&B.es&&has('sme')
 const _fKm=fight;fight=function(n,k){_fKm(n,k);try{if(B&&B.es){let ch=0;if(has('sme')){G.hp=Math.max(1,G.hp-3);ch=1}if(has('fgr')){B.es.forEach(e=>{e.p=(e.p||0)+4});ch=1}if(ch)render()}}catch(x){}};
 const _pkE=pickEv;pickEv=function(){const ids=[0,1,2,6,7,8,10,11,12,13,20,22,24,27,30,31,32];if(G.deck.some(c=>!c.up))ids.push(3);if(G.lives<4&&G.mhp>20)ids.push(4);if(G.gold>=40&&wpool().length)ids.push(5);if(!has('kmb'))ids.push(21);if(!has('mgc'))ids.push(23);if(!has('sme')||!has('fgr'))ids.push(26);if(!has('rkg')||!has('rbl')||!has('rtn'))ids.push(28);if(wpool().length)ids.push(29);if(G.deck.some(c=>C[c.id]&&C[c.id].d.cur))ids.push(25);if(!has('enc')||!has('tng')||!has('pst'))ids.push(33);if(!has('dbr')||!has('cdx'))ids.push(34);return pick(ids)};
 const _evK=evx;evx=function(n){if(n<20)return _evK(n);kvEv(n)};
-function kvEv(n){const h=head(),Bt=(t,x,dis)=>`<button onclick="${x}" ${dis?'disabled':''}>${t}</button>`,P=(t,p,bs,c)=>{$v(h+`<h2>${t}</h2><p>${p}</p><div class="ch">${bs.join('')}</div>`);fxBn(t,c||'#7ad0ff')},no=Bt('立ち去る','map()');
+function kvEv(n){const h=head(),Bt=(t,x,dis)=>`<button onclick="${x}" ${dis?'disabled':''}>${t}</button>`,P=(t,p,bs,c,ws)=>{$v(h+`<h2>${t}</h2><p>${p}</p>${ws&&ws.length?wboxes(ws):''}<div class="ch">${bs.join('')}</div>`);fxBn(t,c||'#7ad0ff')},no=Bt('立ち去る','map()');
 if(n===20)P('山道の祠','山道の脇に小さな祠がある。供物を捧げれば、ご利益があるかもしれない。',[Bt('お賽銭30を奉納する（HP20%回復・カード1枚強化）',"kvGo('a1')",G.gold<30),no]);
-else if(n===21)P('御柱の試練','神奈子「この御柱を担いでみな。力は授けるが、無事では済まないよ」',[Bt('担ぐ（最大HP-8・武器「御柱」）',"kvGo('b1')"),no],'#c9a45c');
+else if(n===21)P('御柱の試練','神奈子「この御柱を担いでみな。力は授けるが、無事では済まないよ」',[Bt('担ぐ（最大HP-8）',"kvGo('b1')"),no],'#c9a45c',['kmb']);
 else if(n===22)P('荒れた祠','荒れ果てた祠から低い声が響く。「供物がないなら…代わりに祟りを持っていけ」',[Bt('祟りを受ける（お賽銭+60・ランダムな呪いが1枚入る）',"kvGo('c1')"),Bt('お祓いを頼む（お賽銭40）',"kvGo('c2')",G.gold<40),Bt('逃げる（HP-6）',"kvGo('c3')")],'#6bd18a');
-else if(n===23)P('ミシャグジ様の社','古い社の奥に石像が鎮座している。諏訪子「持っていきたいなら、祟りごと連れていきな」',[Bt('持ち帰る（武器「ミシャグジの石像」・呪いが2枚入る）',"kvGo('d1')"),no],'#8f5bd6');
+else if(n===23)P('ミシャグジ様の社','古い社の奥に石像が鎮座している。諏訪子「持っていきたいなら、祟りごと連れていきな」',[Bt('持ち帰る（呪いが2枚入る）',"kvGo('d1')"),no],'#8f5bd6',['mgc']);
 else if(n===24)P('地下の賭場','路地裏の賭場で、親が手招きしている。「一勝負どうだい？」',[Bt('お賽銭20を賭ける（50%で+50 / 外れで-20）',"kvGo('g1')",G.gold<20),Bt('お賽銭60を賭ける（45%で+180 / 外れで-60・呪いが1枚入る）',"kvGo('g2')",G.gold<60),no],'#c9a45c');
 else if(n===25){const cs2=G.deck.map((c,i)=>C[c.id]&&C[c.id].d.cur?cardEl(c,`onclick="kvRm(${i})"`):'').join('');$v(h+`<h2>神奈子の呪い祓い</h2><p>神奈子「呪いを抱えているね。祓ってやろう。お賽銭40か、HP10が代価だ」祓うカードを選ぶ。</p><div class="row">${cs2}</div><button onclick="map()">断る</button>`);fxBn('神奈子の呪い祓い','#7ad0ff')}
-else if(n===26)P('二柱の選択','神奈子と諏訪子が睨み合っている。「どちらの加護を受けるか、今ここで決めな」',[Bt('神奈子の加護（武器「注連縄」）',"kvGo('k1')",has('sme')),Bt('諏訪子の加護（HP-10・武器「蛙の目玉」）',"kvGo('s1')",has('fgr')),no],'#e8c468');
+else if(n===26)P('二柱の選択','神奈子と諏訪子が睨み合っている。「どちらの加護を受けるか、今ここで決めな」',[Bt('神奈子の加護を受ける',"kvGo('k1')",has('sme')),Bt('諏訪子の加護を受ける（HP-10）',"kvGo('s1')",has('fgr')),no],'#e8c468',['sme','fgr']);
 else if(n===27)P('怪しい薬売り','「どんな病にも効く薬だよ。副作用？ちょっとした呪いだけさ」',[Bt('薬を飲む（最大HP+12・ランダムな呪いが1枚入る）',"kvGo('m1')"),no],'#b36bff');
-else if(n===28)P('古道具屋の店先','埃をかぶった道具が並んでいる。「訳あり品だが、効果は保証するよ」',['rkg','rbl','rtn'].map((k,i)=>Bt(W[k][0]+'：'+W[k][1],"kvGo('r"+(i+1)+"')",has(k))).concat([no]),'#c9a45c');
-else if(n===29)P('訳あり宝箱','鎖で縛られた宝箱がある。「開けると祟られる」と札が貼ってある。',[Bt('開ける（ランダムな武器・呪いが1枚入る）',"kvGo('t1')",!wpool().length),no],'#c9a45c');
+else if(n===28)P('古道具屋の店先','埃をかぶった道具が並んでいる。「訳あり品だが、効果は保証するよ」',['rkg','rbl','rtn'].map((k,i)=>Bt(W[k][0]+'を選ぶ',"kvGo('r"+(i+1)+"')",has(k))).concat([no]),'#c9a45c',['rkg','rbl','rtn']);
+else if(n===29){G.evw=wpool().length?pick(wpool()):null;P('訳あり宝箱','鎖で縛られた宝箱がある。「開けると祟られる」と札が貼ってある。中身は見えている。',[Bt('開ける（呪いが1枚入る）',"kvGo('t1')",!G.evw),no],'#c9a45c',G.evw?[G.evw]:null)}
 else if(n===30)P('胡散臭い契約書','「署名するだけで大きな力が手に入る。細かい条項は読まなくていい」',[Bt('署名する（最大HP+10・異なる呪いが2枚入る）',"kvGo('p1')"),no],'#e5333f');
 else if(n===31)P('血の井戸','井戸の水が赤く濁っている。覗き込むと、力が湧いてくる気がする。',[Bt('血を捧げる（HP-12・強化されていないカードをランダムに2枚強化）',"kvGo('w1')",G.hp<=12||G.deck.filter(o=>!o.up).length<1),no],'#e5333f');
 else if(n===32)P('賽銭泥棒','賽銭箱を抱えた妖怪が逃げていく。',[Bt('追いかける（HP-6・お賽銭+50）',"kvGo('x1')",G.hp<=6),Bt('見逃す','map()')]);
-else if(n===33)P('香霖堂の奥の棚','店主「売り物じゃない品だが…代価さえ払えば譲ってもいい」',['enc','tng','pst'].map((k,i)=>Bt(W[k][0]+'：'+W[k][1],"kvGo('e"+(i+1)+"')",has(k))).concat([no]),'#c9a45c');
-else if(n===34)P('禁じられた蔵書','地下の書庫に、鎖で封じられた品が二つ。「持ち出せるのは、代価を払う者だけ」',['dbr','cdx'].map((k,i)=>Bt(W[k][0]+'：'+W[k][1],"kvGo('f"+(i+1)+"')",has(k))).concat([no]),'#8f5bd6')}
-function kvDone(m){$v(head()+`<p>${m}</p><button onclick="map()">進む</button>`)}
+else if(n===33)P('香霖堂の奥の棚','店主「売り物じゃない品だが…代価さえ払えば譲ってもいい」',['enc','tng','pst'].map((k,i)=>Bt(W[k][0]+'を選ぶ',"kvGo('e"+(i+1)+"')",has(k))).concat([no]),'#c9a45c',['enc','tng','pst']);
+else if(n===34)P('禁じられた蔵書','地下の書庫に、鎖で封じられた品が二つ。「持ち出せるのは、代価を払う者だけ」',['dbr','cdx'].map((k,i)=>Bt(W[k][0]+'を選ぶ',"kvGo('f"+(i+1)+"')",has(k))).concat([no]),'#8f5bd6',['dbr','cdx'])}
+function kvDone(m){const k=G.lw;G.lw=null;G.evw=null;$v(head()+`<p>${m}</p>${k&&W[k]?wboxes([k]):''}<button onclick="map()">進む</button>`)}
 window.kvRm=i=>{if(G.gold>=40)G.gold-=40;else G.hp=Math.max(1,G.hp-10);G.deck.splice(i,1);kvDone('呪いが祓われた')};
 const kvCurse=ex=>{const k=curseRand(ex);G.deck.push({id:k});return k};
 window.kvGo=c=>{switch(c){
@@ -1392,7 +1397,7 @@ case'm1':{G.mhp+=12;G.hp+=12;const k=kvCurse();kvDone('薬が体に染み渡る�
 case'r1':getWS('rkg');kvDone('武器「割れた鏡」を手に入れた');break;
 case'r2':{getWS('rbl');const k=kvCurse();kvDone('武器「古びた鈴」を手に入れたが、呪い「'+C[k].n+'」が入った');break}
 case'r3':getWS('rtn');kvDone('武器「錆びた短刀」を手に入れた');break;
-case't1':{const w=pick(wpool());getWS(w);const k=kvCurse();kvDone('武器「'+W[w][0]+'」を得たが、呪い「'+C[k].n+'」が入った');break}
+case't1':{const w=(G.evw&&!has(G.evw))?G.evw:pick(wpool());getWS(w);const k=kvCurse();kvDone('武器「'+W[w][0]+'」を得たが、呪い「'+C[k].n+'」が入った');break}
 case'p1':{G.mhp+=10;G.hp+=10;const a=kvCurse(),b=kvCurse([a]);kvDone('署名した。最大HP+10、呪い「'+C[a].n+'」「'+C[b].n+'」が入った');break}
 case'w1':{G.hp=Math.max(1,G.hp-12);const u=G.deck.filter(o=>!o.up).sort(()=>R(3)-1).slice(0,2);u.forEach(o=>o.up=1);kvDone('井戸の水を浴びた。HP-12、カード'+u.length+'枚が強化された');break}
 case'x1':G.hp=Math.max(1,G.hp-6);G.gold+=50;kvDone('賽銭箱を取り返した。HP-6、お賽銭+50');break;
@@ -1805,15 +1810,18 @@ me.insertAdjacentHTML('afterend',`<div class="rlbar" style="--rc:${RLC[i]}" data
 /* ===== notice-1: 更新情報の表示／ヘカーティアの立ち絵 ===== */
 IMG.he='portrait-v10-hecatia.webp';
 const NEWS=[
-{v:'patch-110',b:110,t:['ーーーー：「セーブポイント」「プルリクエスト」を強化するとコストが0になるよう変更（これまで強化しても変化がなかった）','長いカード説明を要約（セーブポイント、ファイナルマスタースパーク、第三の目、ニュークリアフュージョン、蓬莱の薬、サードアイの覚醒、幻想デッキ録、天文密葬法、テリブルスーヴニール、最適化）。効果は変更なし']},
-{v:'patch-105',b:105,t:['ーーーー：「セーブポイント」でセーブした強化済みカードが、回数制限なく手札に戻り続ける不具合を修正。強化済みでも1ターンに戻るのは2回まで（通常は1回）。カードごとに数えるため、セーブし直しても回数は増えない']},
+{v:'endless-3',b:125,t:['エンドレスの変異を、不利な効果のみに変更（良い効果の変異を廃止）','イベントで入手できる武器を、選ぶ前に効果を確認できるように変更（武器の名前・効果・代償を枠で表示。商店の武器も同様）']},
+{v:'endless-2',b:120,t:['商店：カードが汎用5枚＋専用5枚（重複なし）の計10枚並ぶように変更','エンドレスの変異：章の初めにランダムな2つの中から1つを選べるように変更']},
+{v:'endless-1',b:115,t:['エンドレスの章数の上限（40章）をなくし、本当に終わりなく続くように変更','エンドレスでは章ごとにマップの長さ・敵の顔ぶれ・ボスが変わる','エンドレスの新要素「変異」：5章目以降、章ごとにランダムなルール変更が1つ付く（敵が強くなる等）','エンドレスの新要素「契約」：章の初めに任意で受けられるお題。達成するとお賽銭・カード強化・武器の報酬','イベントで武器を入手したとき、武器の効果が表示されるように変更']},
+{v:'xxxx-7',b:110,t:['ーーーー：「セーブポイント」「プルリクエスト」を強化するとコストが0になるよう変更（これまで強化しても変化がなかった）','長いカード説明を要約（セーブポイント、ファイナルマスタースパーク、第三の目、ニュークリアフュージョン、蓬莱の薬、サードアイの覚醒、幻想デッキ録、天文密葬法、テリブルスーヴニール、最適化）。効果は変更なし']},
+{v:'xxxx-6',b:105,t:['ーーーー：「セーブポイント」でセーブした強化済みカードが、回数制限なく手札に戻り続ける不具合を修正。強化済みでも1ターンに戻るのは2回まで（通常は1回）。カードごとに数えるため、セーブし直しても回数は増えない']},
 {v:'utsuho-1',b:100,t:['新キャラ「霊烏路空」を追加。カードが消滅するたびに核熱が溜まり、核熱を参照する大技で戦う','専用カード12枚、初期武器「制御棒（第三の足）」']},
 {v:'tenshi-4',b:95,t:['天子（固有能力）：スペルカードの時間切れダメージを、ブロックで最大75%まで軽減できる（他のキャラは50%）','天子：「天地開闢プレス」の基本ダメージを5→6（強化で7→9）に強化','天子：「雲間の要石」は曇りのとき合計3枚引く（従来は2枚）','手札のカードに表示するブロック量が、通常より増える場合は緑、減る場合は赤になるよう変更（ダメージ表示と同様）']},
 {v:'tenshi-3',b:90,t:['天子：「全人類の緋想天」の基本ダメージを8→16（強化で10→22）に強化。晴れで消費すると32ダメージ＋特性の追加ダメージ（ミニ八卦炉を持つ魔理沙のマスタースパークを上回る）']},
 {v:'tenshi-2',b:85,t:['天子：天気を消費したときの追加効果を強化（晴れ=敵全体に4→6ダメージ、雪=ブロック+5→7）','天子：天気を変えるカード（天道是非の剣・不譲土壌の剣）を0コストに変更（ダメージ4→3、ブロック6→5）','天子：初期デッキに「カナメファンネル」を追加（封魔針1枚と入れ替え、結界2→1枚）','天子：カード名「全人類の緋想天」から接頭辞を削除']},
 {v:'tenshi-1',b:80,t:['新キャラ「比那名居天子」を追加。天気を晴れ・雪に変え、天気限定カードで消費して戦う','天候システムを天子専用に変更：他のキャラでは、天気による火・氷属性の増減と雪の凍結補正がなくなった（時間帯は従来どおり）','シナジー「天気の相性」「雪の結晶」「日輪の火」と、デイリーの専用効果「天候固定」を廃止']},
-{v:'patch-75',b:75,t:['ーーーー：「最適化」の追加ドローを1ターン最大3枚までに制限','ーーーー：「技術的負債」「チートコード」に消滅を追加（1戦に1回だけ使える）']},
-{v:'patch-70',b:70,t:['特典キャラクター「ーーーー」を追加（解放条件：全キャラでNormal以上をクリア）','戦闘画面：「ターン終了」などのボタンの文字が途中で折り返されないよう修正','管理者パネル：ボタンを押した位置と反応する位置がずれることがある不具合を修正']},
+{v:'xxxx-5.1',b:75,t:['ーーーー：「最適化」の追加ドローを1ターン最大3枚までに制限','ーーーー：「技術的負債」「チートコード」に消滅を追加（1戦に1回だけ使える）']},
+{v:'xxxx-5',b:70,t:['特典キャラクター「ーーーー」を追加（解放条件：全キャラでNormal以上をクリア）','戦闘画面：「ターン終了」などのボタンの文字が途中で折り返されないよう修正','管理者パネル：ボタンを押した位置と反応する位置がずれることがある不具合を修正']},
 {v:'trio-1.1',b:65,t:['霊夢：残ったブロックから敵全体へ与えるダメージを「半分」から「3分の1（切り上げ・最大15）」に調整']},
 {v:'trio-1',b:60,t:['霊夢：敵の行動後に残ったブロックの半分（切り上げ）が、敵全体へのダメージになる。専用カード「夢想封印・散」「二重大結界」を追加','魔理沙：使い残した霊力が「魔力チャージ」になり、次の攻撃の最初の1ヒットを強化する。専用カード4枚（ファイナルマスタースパークへの進化を含む）を追加','咲夜：行動不能の敵がいる間は確定会心。1ターンに6枚以上使うと幻影ナイフを得る。専用カード「静止した世界」「時を縫う刃」を追加']},
 {v:'energy-1',b:55,t:['次のターンの霊力が増えるとき、表示が「次霊力--1」になっていた不具合を修正（緑色で「次霊力+1」と表示）']},
@@ -2018,7 +2026,7 @@ try{_dNr(n)}finally{if(held&&B.disc)B.disc.push(held)}};
 const _pCur=play;play=function(i){const o=B&&B.hand?B.hand[i]:null,prev=B?B.curP:null;if(B)B.curP=o;try{_pCur(i)}finally{if(B)B.curP=prev}};
 
 
-/* ===== rokumaru-5: ろくまる（特典キャラ・試用版 v4） ===== */
+/* ===== xxxx-5: ーーーー（特典キャラ・試用版 v4） ===== */
 // --- 武器・キャラ・カード ---
 W.rkb=['デバッグキーボード','戦闘開始時、ランダムな手札1枚のコストが0になる（このターンのみ）'];NOWP.add('rkb');
 Object.assign(CH,{rm:{n:'ろくまる',hp:66,w:'rkb',deck:'rm2 rm5 rm5 rm18 rm18 rm10 kk kk bz bz',t:'擬似管理者パネル：戦闘中、1戦に3回まで「管理者パネル」から効果を1つ選んで使う。武器：戦闘開始時にランダムな手札1枚のコストが0になる（このターンのみ）'}});
@@ -2072,7 +2080,7 @@ PKT.v='セーブ';PKT.u='強化';
 const _pkTRm=pkTitle;pkTitle=function(p){if(p.rmPan)return '擬似管理者パネル（残り'+(B.pan||0)+'回）';if(p.rmOrd)return '山札の上'+(p.rmN||(p.a||[]).length)+'枚を並べ替える';if(p.rmDel)return 'デッキから削除するカードを選ぶ';if(p.m==='v')return 'セーブするカードを選ぶ';if(p.m==='u')return '強化するカードを選ぶ';return _pkTRm(p)};
 const _pkSRm=pkSub;pkSub=function(p){if(p.rmPan)return '1つ選んで使う。閉じても回数は減らない';if(p.rmOrd)return '選んだ順に山札の上に並ぶ（最初に選んだカードが一番上）';if(p.rmDel)return '選んだカードをデッキ（このラン）から削除する。削除・強化の回数が増える';if(p.m==='v')return '選んだカードは、この戦闘中使っても捨札に行かず手札に戻る（1ターンに戻れるのは1回まで。強化済みのカードは2回まで）';if(p.m==='u')return '選んだカードを強化する。削除・強化の回数が増える';if(p.m==='e'&&p.rmSwp)return '選んだ手札1枚を山札に戻し、山札から好きな1枚と交換する。交換しなくてもよい';if(p.m==='s'&&p.rmSwp)return '選んだ1枚を手札に加える（選んだ手札のカードは山札に戻る）';return _pkSRm(p)};
 
-// --- pickC：ろくまるの選択処理 ---
+// --- pickC：ーーーーの選択処理 ---
 const _pcRm=pickC;pickC=function(i){const p=B&&B.pk;if(!p)return _pcRm(i);
 try{
 // 擬似管理者パネル：選んだ効果を即座に適用し、残り回数を1減らす。
@@ -2116,7 +2124,7 @@ _pcRm(i)};
 // --- drawN：rm12の「引けない」を反映 ---
 const _dNRm=drawN;drawN=function(n){if(B&&B.nodr)return;_dNRm(n)};
 
-// --- play：ろくまるのカード効果 ---
+// --- play：ーーーーのカード効果 ---
 const _pRm=play;play=function(i){const o=B&&B.hand?B.hand[i]:null,d=o&&C[o.id]?cs(o).d:{};const h0=B&&B.hand?B.hand.slice():[];
 _pRm(i);
 try{if(!o||!B||!B.es||G.ch!=='rm'||!plD(h0)||!document.querySelector('#app .me'))return;let ch=0;
@@ -2276,7 +2284,46 @@ const _rUt=render;render=function(){_rUt();
 try{if(G&&G.ch==='ut'&&B&&B.es){const me=document.querySelector('#app .me');if(me){const h=B.heat||0,c=h>=8?'#ff5a3d':h>=5?'#ff9a66':'#ffd166',hot=h>=8;
 me.insertAdjacentHTML('afterend',`<div class="rlbar" style="--rc:${c}" data-tn="核熱" data-tip="カードが消滅するたび、核熱+1（最大10）・1枚引く（1ターン3回まで）\n核熱を参照するカードの火力になる\n核熱8以上でターンを終えるとHP-4（ブロック貫通）\n核熱を下げられるのはクールダウンのみ"><b class="rlb" style="background:${c}">核熱 ${h}/10</b><span>${hot?'8以上：ターン終了時にHP-4（ブロック貫通）':'消滅で核熱+1・ドロー（今ターン'+(B.utd||0)+'/3）'}${B.ufb?'　火属性+'+B.ufb:''}</span></div>`)}}}catch(e){}};
 
-/* ---- ろくまる解放通知 ---- */
+/* ===== endless-1: 終わりのないエンドレス／変異／契約／イベント武器の効果表示 ===== */
+function endAct(t,i){const h=k=>{let x=Math.imul(i*7919+k*104729+13,2654435761)>>>0;x^=x>>>13;x=Math.imul(x,1274126177)>>>0;return((x^x>>>16)>>>0)};
+const uni=key=>{const s=[];for(let k=0;k<4;k++)(t[k][key]||[]).forEach(v=>{if(!s.includes(v))s.push(v)});return s};
+const pk=(arr,n,sd)=>{const a=arr.slice(),o=[];for(let j=0;j<n&&a.length;j++)o.push(a.splice(h(sd+j)%a.length,1)[0]);return o};
+return{n:'果てなき幻想 第'+(i+1)+'章',len:6+h(1)%6,N:pk(uni('N'),4,10),El:pk(uni('El'),3,20),B:[0,1,2,3].map(k=>t[k].B)[h(3)%4]}}
+window.evRW=(c,hp)=>{if(c)G.gold-=c;if(hp)G.hp-=hp;const k=(G.evw&&!has(G.evw))?G.evw:pick(wpool());getWS(k);kvDone('武器を手に入れた。')};
+{const _kg=window.kvGo;window.kvGo=function(c){G.lw=null;return _kg(c)}}
+const MUTS={eh:['増援','敵のHP+20%'],ea:['猛攻','敵の攻撃力+15%'],gd:['貧乏神','戦闘勝利のお賽銭-30%'],pc:['物価高','商店の価格+25%'],pg:['毒の霧','戦闘開始時、自分に毒3']};
+const CTS={nd:['ノーダメージ','この章のボスを、ダメージを受けずに倒す','お賽銭+100・武器1個'],fast:['速攻','この章のボスを5ターン以内に倒す','お賽銭+200・カード1枚強化'],hp:['万全の備え','HPを70%以上残して、この章のボスを倒す','お賽銭+150'],el:['強者狩り','この章のエリートを2体以上倒してから、ボスを倒す','お賽銭+150・最大HP+3']};
+function mutRoll(){if(!G||G.act<4)return;if(G.mut&&!MUTS[G.mut])G.mut=null;if(G.mutC&&G.mutC.some(k=>!MUTS[k])){G.mutC=shuf(Object.keys(MUTS).filter(k=>k!==G.mut)).slice(0,2)}if(G.mutA===G.act)return;G.mutA=G.act;const ks=shuf(Object.keys(MUTS).filter(k=>k!==G.mut));G.mutC=ks.slice(0,2);G.mut=null;G.ct={a:G.act,id:pick(Object.keys(CTS)),acc:0,done:0,e:0}}
+window.mutPick=k=>{if(!G.mutC||!G.mutC.includes(k))return;G.mut=k;G.mutC=null;fxQ(()=>fxBn('変異：'+MUTS[k][0],'#c9a45c'),1500);map()};
+function mutChoose(){try{localStorage.setItem('tdk',JSON.stringify(G))}catch(e){}
+$v(head()+`<h2>第${G.act+1}章　変異を選ぶ</h2><p class="log">この章のあいだ有効になるルール変更を、2つから1つ選ぶ。</p><div class="ch">${G.mutC.map(k=>`<button onclick="mutPick('${k}')"><b>${MUTS[k][0]}</b><br><span class="log">${MUTS[k][1]}</span></button>`).join('')}</div>`)}
+window.ctAcc=()=>{if(G.ct&&G.ct.a===G.act&&!G.step){G.ct.acc=1;map()}};
+function chPanel(){const m=MUTS[G.mut],ct=G.ct,hd=document.querySelector('#app .hd');if(!hd||!m)return;
+let h=`<div class="rlbar" style="--rc:#c9a45c" data-tn="変異：${m[0]}" data-tip="この章のあいだ有効なルール変更。章が変わると別の変異になる"><b class="rlb" style="background:#c9a45c">変異：${m[0]}</b><span>${m[1]}</span></div>`;
+if(ct&&ct.a===G.act){const c=CTS[ct.id],pg=ct.id==='el'?'（'+(ct.e||0)+'/2体）':'';
+if(ct.done)h+=`<div class="rlbar" style="--rc:#7bd88f"><b class="rlb" style="background:#7bd88f">契約達成</b><span>${c[0]}</span></div>`;
+else if(ct.acc)h+=`<div class="rlbar" style="--rc:#7fd0ff"><b class="rlb" style="background:#7fd0ff">契約中</b><span>${c[0]}：${c[1]}${pg}</span></div>`;
+else if(!G.step)h+=`<div class="rlbar" style="--rc:#7fd0ff"><b class="rlb" style="background:#7fd0ff">契約</b><span>${c[0]}：${c[1]}（報酬：${c[2]}）</span><button onclick="ctAcc()">受ける</button></div>`}
+hd.insertAdjacentHTML('afterend',h)}
+const _mCt=map;map=function(){try{mutRoll()}catch(e){}if(G&&G.act>=4&&G.mutC)return mutChoose();_mCt();try{if(G.act>=4)chPanel()}catch(e){}};
+const _wMu=win;win=function(){const g0=G.gold,al=B&&B.es&&B.es.every(e=>e.hp<=0)&&!B.cto,ct=G.ct;let msg='';
+try{if(al&&ct&&ct.acc&&!ct.done&&ct.a===G.act){B.cto=1;const k=B.kind;if(k===1)ct.e=(ct.e||0)+1;
+if(k===3){const ok={nd:()=>!B.tk,fast:()=>(B.hh||[]).length<=5,hp:()=>G.hp>=Math.ceil(G.mhp*.7),el:()=>(ct.e||0)>=2}[ct.id]();
+if(ok){ct.done=1;const c=CTS[ct.id];msg='契約「'+c[0]+'」達成！報酬：'+c[2];
+if(ct.id==='nd'){G.gold=Math.min(999,G.gold+100);const w=wpool();if(w.length){const x=pick(w);getWS(x);msg+='（'+W[x][0]+'：'+W[x][1]+'）'}}
+else if(ct.id==='fast'){G.gold=Math.min(999,G.gold+200);const u=G.deck.filter(o=>!o.up&&C[o.id]&&!C[o.id].d.cur);if(u.length)pick(u).up=1}
+else if(ct.id==='hp')G.gold=Math.min(999,G.gold+150);
+else{G.gold=Math.min(999,G.gold+150);G.mhp+=3;G.hp+=3}}
+else msg='契約「'+CTS[ct.id][0]+'」は達成できなかった'}}}catch(e){}
+const g1=G.gold;G.lw=null;_wMu();
+try{if(msg){const h2=document.querySelector('#app h2');if(h2)h2.insertAdjacentHTML('afterend','<p style="color:#7fd0ff">'+msg+'</p>')}}catch(e){}};
+
+/* ===== endless-3: 武器の効果を枠で表示 ===== */
+function wbox(k){if(!W[k])return'';const p=String(W[k][1]).replace('（イベント限定）','').split('／代償：');return`<div class="wbox"><span class="wn">武器${typeof EVR!=='undefined'&&EVR[k]?'（イベント限定）':''}</span><b>${W[k][0]}</b><div>${p[0]}</div>${p[1]?`<div class="wc">代償：${p[1]}</div>`:''}</div>`}
+function wboxes(a){return`<div class="wbs">${a.map(wbox).join('')}</div>`}
+{const st=document.createElement('style');st.textContent='.wbs{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.wbox{flex:1 1 220px;max-width:360px;border:2px solid var(--gold);border-radius:6px;background:#1c1636;padding:10px 12px;line-height:1.5}.wbox .wn{display:block;font-size:11px;color:var(--dim)}.wbox b{display:block;font-size:17px;color:var(--gold);font-family:var(--mc);margin:2px 0 4px}.wbox .wc{margin-top:4px;color:#ff9a66;font-size:13px}';document.head.appendChild(st)}
+
+/* ---- ーーーー解放通知 ---- */
 const _oUn=over;over=function(ok){const b=ok&&!rmOk();_oUn(ok);try{if(b&&rmOk()&&OVER){fxQ(()=>fxBn('特典キャラ「ろくまる」解放','#7fd0ff'),2000);const p=document.querySelector('#app p');if(p)p.insertAdjacentHTML('afterend','<p class="log" style="color:#7fd0ff">全キャラでNormal以上をクリアした。特典キャラ「ろくまる」が選べるようになった。</p>')}}catch(e){}};
 
 title();
