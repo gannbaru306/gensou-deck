@@ -165,7 +165,7 @@ ml:{n:'魔法の研究',c:2,d:{upall:1},u:{c:1},ch:'m'},
 mb:{n:'無茶な魔力',c:0,d:{dmg:8,fire:1,hp:3},u:{dmg:11},ch:'m'},
 fc:{n:'複製魔法',c:1,d:{cp:1},u:{cp:2},ch:'m'},
 il:{n:'イリュージョンレーザー',c:2,d:{dmg:8,all:1,fire:1,draw:1},u:{dmg:11},ch:'m'}};
-const W={on:['陰陽玉','攻撃のダメージ+1。攻撃が50%で別の敵にも当たる'],lc:['幸運のコイン','コインの表確率は40%。裏が出るたび次の表確率+10%（最大+30%、表でリセット）。攻撃のダメージ+1'],hb:['封魔針の束','封魔針のダメージ+2'],hl:['ミニ八卦炉','火属性攻撃+75%'],br:['魔理沙の箒','毎ターン1枚多く引く'],sk:['星の欠片','星の光のダメージ+3'],ob:['お祓い棒','毎ターン最初の攻撃のダメージを半減'],pa:['パチュリーの魔導書','毎ターン手札+1枚。攻撃のダメージ+1'],gu:['グングニル','攻撃が全ての敵に当たる'],ice:['チルノの氷','攻撃時15%で敵を凍結'],yr:['レミリアの槍','20%で3倍ダメージ'],fan:['幽々子の扇','敵の攻撃力-1'],om:['博麗のお守り','最大HP+10'],mu:['魔法の森のキノコ','戦闘開始時、カード1枚を強化']};
+const W={on:['陰陽玉','攻撃のダメージ+1。攻撃が50%で別の敵にも当たる'],lc:['幸運のコイン','コインの表確率は50%。裏が出るたび次の表確率+10%（最大+30%、表でリセット）。攻撃のダメージ+1'],hb:['封魔針の束','封魔針のダメージ+2'],hl:['ミニ八卦炉','火属性攻撃+75%'],br:['魔理沙の箒','毎ターン1枚多く引く'],sk:['星の欠片','星の光のダメージ+3'],ob:['お祓い棒','毎ターン最初の攻撃のダメージを半減'],pa:['パチュリーの魔導書','毎ターン手札+1枚。攻撃のダメージ+1'],gu:['グングニル','攻撃が全ての敵に当たる'],ice:['チルノの氷','攻撃時15%で敵を凍結'],yr:['レミリアの槍','20%で3倍ダメージ'],fan:['幽々子の扇','敵の攻撃力-1'],om:['博麗のお守り','最大HP+10'],mu:['魔法の森のキノコ','戦闘開始時、カード1枚を強化']};
 const CH={r:{n:'博麗霊夢',hp:70,w:'on',deck:'bz bz bz bz kk kk dm ms os os',t:'バランス型。戦闘開始時ブロック+8・攻撃+1。敵の行動後、残ったブロックの3分の1（切り上げ・最大15）を敵全体へのダメージにする'},m:{n:'霧雨魔理沙',hp:64,w:'hl',deck:'bz bz bz mp sl sl sl kk kk kr',t:'火力型。戦闘開始時にカードを1枚得る。ターン終了時に使い残した霊力1につき魔力チャージ+4（上限24）。次の攻撃カードの最初の1ヒットにチャージを加算し、0に戻る'}};
 const E={
 妖精:{hp:20,mv:[['a',5],['a',5],['d',4]]},大妖精:{hp:30,mv:[['a',7],['d',6],['a',7]]},霧の湖の妖精:{hp:25,mv:[['a',3,2],['a',3,2],['d',5]]},
@@ -200,9 +200,9 @@ const rmOk=()=>{try{if(typeof ADMOK!=='undefined'&&ADMOK)return true}catch(e){}t
 const yjOk=()=>{try{if(typeof ADMOK!=='undefined'&&ADMOK)return true}catch(e){}try{return localStorage.getItem('tdyj')==='1'}catch(e){return false}};
 const chList=()=>Object.keys(CH).filter(k=>(k!=='rm'||rmOk())&&(k!=='nj'||yjOk()));
 window.crGo=d=>{const cv=$('#cv');if(cv&&cv.__go)cv.__go(d)};
-window.crStart=()=>{const cv=$('#cv');if(cv)start(chList()[+cv.dataset.i||0])};
-function crInit(){const cv=$('#cv');if(!cv)return;const s=[...cv.children],ks=chList(),n=ks.length,h=n>>1;let cur=0,dx=0,sx=0,sy=0,st=0,down=0,drag=0,blk=0,fr=0;
-const lay=()=>{s.forEach((e,i)=>{const r=((i-cur+h)%n+n)%n-h,wrap=e.__r!=null&&Math.abs(r-e.__r)>1;e.__r=r;e.style.transition=(fr||wrap)?'none':'';if(wrap)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!fr)e.style.transition=''}));e.style.transform=`translateX(calc(${r} * (var(--w) + 14px) + ${dx}px))`;e.style.visibility=Math.abs(r)>2?'hidden':'';e.classList.toggle('on',i===cur)});cv.dataset.i=cur;const g=$('#cgo');if(g)g.textContent=CH[ks[cur]].n+'で始める'};
+window.crStart=()=>{const cv=$('#cv');if(cv){const k=chShow()[+cv.dataset.i||0];if(bonLocked(k))return bonCond(k);start(k)}};
+function crInit(){const cv=$('#cv');if(!cv)return;const s=[...cv.children],ks=chShow(),n=ks.length,h=n>>1;let cur=Math.max(0,ks.indexOf('r')),dx=0,sx=0,sy=0,st=0,down=0,drag=0,blk=0,fr=0;
+const lay=()=>{s.forEach((e,i)=>{const r=((i-cur+h)%n+n)%n-h,wrap=e.__r!=null&&Math.abs(r-e.__r)>1;e.__r=r;e.style.transition=(fr||wrap)?'none':'';if(wrap)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!fr)e.style.transition=''}));e.style.transform=`translateX(calc(${r} * (var(--w) + 14px) + ${dx}px))`;e.style.visibility=Math.abs(r)>2?'hidden':'';e.classList.toggle('on',i===cur)});cv.dataset.i=cur;const g=$('#cgo');if(g)g.textContent=bonLocked(ks[cur])?'解放条件を見る':CH[ks[cur]].n+'で始める'};
 const go=d=>{cur=((cur+d)%n+n)%n;dx=0;lay()};cv.__go=go;
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||(e.pointerType==='mouse'&&e.button))return;down=1;drag=0;sx=e.clientX;sy=e.clientY;st=performance.now()});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!down)return;const mx=e.clientX-sx,my=e.clientY-sy;if(!drag){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)){drag=1;fr=1;try{cv.setPointerCapture(e.pointerId)}catch(_){}}else return}dx=mx;lay()});
@@ -215,7 +215,7 @@ s.forEach((e,i)=>e.onclick=()=>{if(blk||i===cur)return;cur=i;dx=0;lay()});
 if(window.ResizeObserver)new ResizeObserver(()=>lay()).observe(cv);
 lay();
 if(!document.__crk){document.__crk=1;addEventListener('keydown',e=>{if(e.key==='ArrowLeft')crGo(-1);if(e.key==='ArrowRight')crGo(1)})}}
-function title(){const ks=chList(),K=ks.length>1?Math.min(3,ks.length):0,sl=k=>{const c=CH[k],w=W[c.w]||['—',''];return`<div class="chs"><div class="im">${crIm(k)}</div><h2>${c.n}</h2><div class="win"><div class="r1">HP <b>${c.hp}</b></div><div class="r2">武器：<b>${w[0]}</b><span>${w[1]}</span></div><div class="r3">${c.t}</div></div></div>`};
+function title(){const ks=chShow(),K=ks.length>1?Math.min(3,ks.length):0,sl=k=>{if(bonLocked(k))return bonSlide(k);const c=CH[k],w=W[c.w]||['—',''];return`<div class="chs${BON[k]?' bon':''}"><div class="im">${crIm(k)}</div>${BON[k]?'<span class="bbd">特典</span>':''}<h2>${c.n}</h2><div class="win"><div class="r1">HP <b>${c.hp}</b></div><div class="r2">武器：<b>${w[0]}</b><span>${w[1]}</span></div><div class="r3">${c.t}</div></div></div>`};
 $v(`<h1>幻想デッキ録</h1><p class="log">東方 × デッキ構築ローグライク。4つの章を抜け、八雲紫を倒せ。 ver ${VER}</p><div class="cr"><button class="ar l" onclick="crGo(-1)" aria-label="前へ">‹</button><div class="cv" id="cv">${ks.map(sl).join('')}</div><button class="ar r" onclick="crGo(1)" aria-label="次へ">›</button></div><button class="pri" id="cgo" onclick="crStart()" style="display:block;margin:8px auto 0;min-width:240px"></button>`);crInit()}
 function start(k){const c=CH[k];G={ch:k,hp:c.hp,mhp:c.hp,gold:50,deck:c.deck.split(' ').map(id=>({id})),w:[c.w],act:0,step:0,lives:2};map()}
 // ---- マップ ----
@@ -250,7 +250,7 @@ if(ex>0)out+=cv(ex,d.fire,0,0,0,0,0,0);
 const f=d.fire||TAG[id]==='f',m=G.ch==='pc'?2:1;
 if(!d.all&&!d.rnd){if(f&&e.frz)out+=6*m;if(f&&(e.p||0)>0)out+=(e.p||0)*2*m}
 return out}
-const VER='endless-4',BUILD=130;
+const VER='bonus-1',BUILD=135;
 function verSave(){try{if(typeof G!=='undefined'&&G){localStorage.setItem('tdk',JSON.stringify(G));if(typeof B!=='undefined'&&B&&B.es&&B.es.some(e=>e.hp>0))localStorage.setItem('tdb',JSON.stringify({G,B}))}}catch(e){}}
 function verForce(nv){if(document.getElementById('verb'))return;verSave();let n=10;const d=document.createElement('div');d.id='verb';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:200;background:#2a1e4f;color:#ffe9a8;border-bottom:2px solid #e8c468;padding:8px 10px;font-size:14px;text-align:center';d.innerHTML='新しいバージョン（'+nv+'）があります。<b id="vern">'+n+'</b>秒後にリロードします。戦闘は保存済みなので、リロード後「つづきから」で再開できます。 <button onclick="location.reload()" style="margin-left:8px;padding:4px 12px">今すぐリロード</button>';document.body.appendChild(d);const iv=setInterval(()=>{n--;const e=document.getElementById('vern');if(e)e.textContent=n;if(n<=0){clearInterval(iv);verSave();location.reload()}},1000);setTimeout(()=>{clearInterval(iv);verSave();location.reload()},10000)}
 function verNewer(a,b){const na=parseInt((String(a).match(/(\d+)\s*$/)||[])[1]),nb=parseInt((String(b).match(/(\d+)\s*$/)||[])[1]);if(!isNaN(na)&&!isNaN(nb))return na>nb;return a!==b}
@@ -1824,8 +1824,9 @@ const mid=i===2?(B.ub?'<b style="color:'+RLC[2]+'">攻撃力アップ中（単�
 me.insertAdjacentHTML('afterend',`<div class="rlbar" style="--rc:${RLC[i]}" data-tn="三界" data-tip="毎ターン、界が 地球→月→異界 の順に巡る\n現在の界と同じ界のカード（カード上の色付きの表示）を使うと恩恵が発動\n地球=ブロック+4／月=敵1体に狂気+2／異界=このターン攻撃力アップ（単発+3・多段は1ヒット+1）\n地球・月は1ターンに${cap}回まで。異界は重複しない"><b class="rlb" style="background:${RLC[i]}">${RLN[i]}の界</b><span>${mid}</span><span class="log">次：${RLN[(i+1)%3]}</span></div>`)}}}catch(e){}};
 
 /* ===== notice-1: 更新情報の表示／ヘカーティアの立ち絵 ===== */
-IMG.he='portrait-v10-hecatia.webp';
+IMG.he='portrait-v10-hecatia.webp';IMG.nj='portrait-v10-yajima.webp';
 const NEWS=[
+{v:'bonus-1',b:135,t:['特典キャラを1人追加（専用カード・専用武器つき）。解放条件はタイトル画面の「特典」ボタンで確認できる','キャラ選択：特典キャラを常に博麗霊夢の左に表示。未解放は「？？？」と解放条件、解放済みは金枠と「特典」バッジで表示する（未解放のキャラを選んでも始まらず、条件だけが表示される）','特典キャラの解放時に、専用の演出画面「特典キャラ解放！」を表示するように変更','タイトル画面に「特典」ボタンを追加。特典キャラの解放状況と条件を一覧で見られる']},
 {v:'endless-4',b:130,t:['エンドレスの変異を6種追加：ドロー-1／攻撃力-1／回復半減／呪い混入／会心封じ／敵の備え','商店の武器を、価格を金枠の中に表示し、枠そのものを押して買う形に変更','訳あり宝箱の中身は、開けるまで分からないように戻した','毎ターン敵にダメージを与えるパワー（上海人形など）で敵を倒したとき、報酬画面に進まず戦闘画面が残る不具合を修正','管理者パネルで武器を追加すると、前の戦闘画面に戻ってしまう不具合を修正']},
 {v:'endless-3',b:125,t:['エンドレスの変異を、不利な効果のみに変更（良い効果の変異を廃止）','イベントで入手できる武器を、選ぶ前に効果を確認できるように変更（武器の名前・効果・代償を枠で表示。商店の武器も同様）']},
 {v:'endless-2',b:120,t:['商店：カードが汎用5枚＋専用5枚（重複なし）の計10枚並ぶように変更','エンドレスの変異：章の初めにランダムな2つの中から1つを選べるように変更']},
@@ -2352,7 +2353,7 @@ const _fEb=fight;fight=function(n,k){_fEb(n,k);try{if(B&&B.es&&hasM('eb')){B.es.
 const _rGd=render;render=function(){try{if(B&&B.es&&B.es.length&&B.es.every(e=>e.hp<=0&&!(AB[e.n]==='rez'&&!e.rzd)))return}catch(x){}_rGd()};
 
 /* ---- ーーーー解放通知 ---- */
-const _oUn=over;over=function(ok){const b=ok&&!rmOk();_oUn(ok);try{if(b&&rmOk()&&OVER){fxQ(()=>fxBn('特典キャラ「ろくまる」解放','#7fd0ff'),2000);const p=document.querySelector('#app p');if(p)p.insertAdjacentHTML('afterend','<p class="log" style="color:#7fd0ff">全キャラでNormal以上をクリアした。特典キャラ「ろくまる」が選べるようになった。</p>')}}catch(e){}};
+const _oUn=over;over=function(ok){const b=ok&&!rmOk();_oUn(ok);try{if(b&&rmOk()&&OVER){bonusOv('rm','全キャラでNormal以上をクリア');const p=document.querySelector('#app p');if(p)p.insertAdjacentHTML('afterend','<p class="log" style="color:#7fd0ff">全キャラでNormal以上をクリアした。特典キャラ「ろくまる」が選べるようになった。</p>')}}catch(e){}};
 
 // ---- やじま：コイン型ギャンブルカード ----
 Object.assign(CH,{nj:{n:'やじま',hp:70,w:'lc',deck:'bz bz bz kk kk kk nj1 nj2 nj3 sh',t:'ギャンブル型。コインの表裏でカードごとに異なる効果が発動する。'}});
@@ -2381,13 +2382,13 @@ UNC.push('nj13','nj14');
 Object.assign(SPN,{nj14:['福符「福運の祈願」','#ffd54a','rings']});
 
 // ---- やじま v2：コイン確率（武器＋パワー）・ダブルアップ・解放条件 ----
-const coinP=()=>{let p=has('lc')?40+Math.min(30,10*((B&&B.cp)||0)):50;p+=(B&&B.pw&&B.pw.lk)||0;return Math.min(95,p)};
+const coinP=()=>{let p=has('lc')?50+Math.min(30,10*((B&&B.cp)||0)):50;p+=(B&&B.pw&&B.pw.lk)||0;return Math.min(95,p)};
 function coinWin(){const w=R(100)<coinP();if(has('lc')&&B)B.cp=w?0:(B.cp||0)+1;return w}
 NOWP.add('lc');
 // 1枚のカードで与えた総ダメージ（多段・全体の合計、オーバーキル・ブロック吸収分を含む）
 const YJ_NEED=1200;
 {const _hY=hit;hit=function(e,v,p){if(B&&typeof B.rawd==='number'&&v>0)B.rawd+=v;return _hY(e,v,p)}}
-function yjUnlock(t){try{localStorage.setItem('tdyj','1')}catch(e){}try{fxQ(()=>fxBn('特典キャラ「やじま」解放（'+t+'ダメージ）','#ffd54a'),2200)}catch(e){}B.yjn=1}
+function yjUnlock(t){try{localStorage.setItem('tdyj','1')}catch(e){}try{bonusOv('nj','1枚で'+t+'ダメージ')}catch(e){}B.yjn=1}
 {const _pY=play;play=function(i){const prev=(B&&typeof B.rawd==='number')?B.rawd:0;if(B)B.rawd=0;
 try{return _pY(i)}finally{try{if(B&&typeof B.rawd==='number'){const t=B.rawd;if(t>=YJ_NEED&&!yjOk())yjUnlock(t);B.rawd=prev+t}}catch(e){}}}}
 // ダブルアップ：戻る確率が 100→80→60→40→20%（最低20%）と下がる。失敗で消滅＋HP-5
@@ -2406,11 +2407,26 @@ else{if(!B.xh)B.xh=[];if(!B.xh.includes(o))B.xh.push(o);B.exc=(B.exc||0)+1;if(B.
 render()}catch(x){}}}
 // 状態表示：コインの表確率
 {const _rY=render;render=function(){_rY();try{if(G&&B&&B.es&&G.ch==='nj'){const me=document.querySelector('#app .me');if(me){const p=coinP(),cp=B.cp||0,lk=(B.pw&&B.pw.lk)||0;
-me.insertAdjacentHTML('afterend',`<div class="rlbar" style="--rc:#ffd54a" data-tn="コインの表確率" data-tip="初期40%。裏が出るたび次の表確率+10%（最大+30%、表が出るとリセット）\n「福運の祈願」などのパワーで常時上がる（最大95%）"><b class="rlb" style="background:#ffd54a">表 ${p}%</b><span>${cp?'連続裏'+cp+'（+'+Math.min(30,cp*10)+'%）':'裏が出るたび表確率+10%'}${lk?'　パワー+'+lk+'%':''}</span></div>`)}}}catch(e){}}}
+me.insertAdjacentHTML('afterend',`<div class="rlbar" style="--rc:#ffd54a" data-tn="コインの表確率" data-tip="初期50%。裏が出るたび次の表確率+10%（最大+30%、表が出るとリセット）\n「福運の祈願」などのパワーで常時上がる（最大95%）"><b class="rlb" style="background:#ffd54a">表 ${p}%</b><span>${cp?'連続裏'+cp+'（+'+Math.min(30,cp*10)+'%）':'裏が出るたび表確率+10%'}${lk?'　パワー+'+lk+'%':''}</span></div>`)}}}catch(e){}}}
+
+// ---- 特典キャラUI：一覧に常に表示（霊夢の左）／解放オーバーレイ／特典ボタン ----
+const BON={rm:{cond:'全キャラでNormal以上をクリア',ok:()=>rmOk()},nj:{cond:'1枚のカードで1200以上のダメージを出す（多段は合計）',ok:()=>yjOk()}};
+const bonLocked=k=>!!BON[k]&&!BON[k].ok();
+const chShow=()=>[...Object.keys(BON).filter(k=>CH[k]),...Object.keys(CH).filter(k=>!BON[k])];
+const bonCond=k=>dlg('特典キャラ（未解放）\n解放条件：'+BON[k].cond,[['OK',null,'pri']]);
+const bonSlide=k=>`<div class="chs bon lk"><div class="im"><div class="ph" style="font-size:72px;opacity:.5">？</div></div><span class="bbd">特典</span><h2>？？？</h2><div class="win"><div class="r1">特典キャラ（未解放）</div><div class="r3">解放条件：${BON[k].cond}</div></div></div>`;
+{const st=document.createElement('style');st.textContent='.chs.bon{border-color:#e8c468;box-shadow:0 0 16px #e8c46877}.chs.lk .im{filter:brightness(.45)}.bbd{position:absolute;right:8px;top:8px;z-index:2;background:linear-gradient(135deg,#f6e19a,#e8c468);color:#2a1d00;font-weight:900;font-size:12px;letter-spacing:.1em;padding:2px 10px;border-radius:10px;box-shadow:0 0 8px #e8c468aa}#bonov{position:fixed;inset:0;z-index:120;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;animation:fo2 .3s}.bot{font-family:var(--mc);font-size:clamp(34px,9vw,64px);font-weight:900;letter-spacing:.12em;background:linear-gradient(180deg,#fff 10%,#f3dc9a 50%,#e8c468);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 14px #e8c468aa);animation:botin .6s ease-out}.bonn{font-family:var(--mc);font-size:clamp(22px,6vw,36px);color:var(--gold)}#bonov img{max-height:38vh;max-width:70vw;border:2px solid var(--gold);border-radius:6px}.bonrow{display:flex;gap:10px;align-items:center;padding:8px 12px;margin:6px 0;background:var(--pn);border-left:4px solid var(--ln)}.bonrow.ok{border-left-color:var(--gold)}@keyframes botin{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:none}}@keyframes fo2{from{opacity:0}}@media (prefers-reduced-motion:reduce){.bot,#bonov{animation:none}}';document.head.appendChild(st)}
+function bonusOv(k,sub){const old=document.getElementById('bonov');if(old)old.remove();const o=document.createElement('div');o.id='bonov';
+o.innerHTML=`<div class="bot">特典キャラ解放！</div><div class="bonn">${CH[k].n}</div>${sub?`<div class="log">${sub}</div>`:''}${IMG[k]?`<img src="${IMG[k]}" alt="" onerror="this.remove()">`:''}<button class="pri" id="bonc">閉じる</button>`;
+document.body.appendChild(o);o.querySelector('#bonc').onclick=()=>o.remove();try{fxRun('petals','#e8c468')}catch(e){}}
+function bonPanel(){const old=document.getElementById('bonp');if(old)old.remove();const o=document.createElement('div');o.id='bonp';o.style.cssText='position:fixed;inset:0;background:#000e;z-index:65;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px';
+o.innerHTML=`<div style="max-width:640px;margin:0 auto"><div class="sr" style="margin-top:0"><button class="pri" id="bonpc">閉じる</button><b>特典キャラ</b></div>${Object.keys(BON).filter(k=>CH[k]).map(k=>BON[k].ok()?`<div class="bonrow ok"><span class="bbd" style="position:static">特典</span><b>${CH[k].n}</b><span class="log">解放済み　条件：${BON[k].cond}</span></div>`:`<div class="bonrow"><span class="log">未解放</span><b>？？？</b><span class="log">条件：${BON[k].cond}</span></div>`).join('')}</div>`;
+document.body.appendChild(o);o.querySelector('#bonpc').onclick=()=>o.remove()}
+{const _tB=title;title=function(){_tB();try{const b=document.querySelector('#app button[onclick^="cxOpen(\'m\')"]');(b&&b.parentElement?b.parentElement:document.getElementById('app')).insertAdjacentHTML('beforeend','<button onclick="bonPanel()">特典</button>')}catch(e){}}}
 
 /* ---- tune ---- */
-CH.nj.hp=80;
-CH.nj.t='開発者の友達。ギャンブル型。戦闘開始時ブロック+6・攻撃+1。コインの表裏でカードごとに異なる効果が発動する（裏でも最低限の効果）。';
+CH.nj.hp=80;CH.nj.n='ヤ・ジマ';
+CH.nj.t='開発者の友達。ギャンブル型。戦闘開始時ブロック+8・攻撃+1。コインの表裏でカードごとに異なる効果が発動する（裏でも最低限の効果）。';
 Object.assign(C.nj1.d,{dmg:4});Object.assign(C.nj1.u,{dmg:6});
 Object.assign(C.nj2.d,{blk:6});Object.assign(C.nj2.u,{blk:9});
 Object.assign(C.nj3.d,{blk:4});Object.assign(C.nj3.u,{blk:6});
@@ -2422,7 +2438,9 @@ Object.assign(C.nj8.d,{bv:10});
 Object.assign(C.nj9.d,{dmg:8});Object.assign(C.nj9.u,{dmg:11});
 Object.assign(C.nj10.d,{blk:8});Object.assign(C.nj10.u,{blk:11});
 Object.assign(C.nj11.d,{bv:10});
-{const _fT=fight;fight=function(n,k){_fT(n,k);try{if(B&&B.es&&G.ch==='nj'){B.blk+=6;B.pw.atk=(B.pw.atk||0)+1;render()}}catch(e){}}}
+{const _fT=fight;fight=function(n,k){_fT(n,k);try{if(B&&B.es&&G.ch==='nj'){B.blk+=8;B.pw.atk=(B.pw.atk||0)+1;render()}}catch(e){}}}
+
+C.nj14.d.v=20;C.nj14.u.v=25;
 
 // キャラクター・カード登録後にタイトル画面を描画する
 title();
