@@ -250,7 +250,7 @@ if(ex>0)out+=cv(ex,d.fire,0,0,0,0,0,0);
 const f=d.fire||TAG[id]==='f',m=G.ch==='pc'?2:1;
 if(!d.all&&!d.rnd){if(f&&e.frz)out+=6*m;if(f&&(e.p||0)>0)out+=(e.p||0)*2*m}
 return out}
-const VER='special-1',BUILD=140;
+const VER='special-2',BUILD=145;
 function verSave(){try{if(typeof G!=='undefined'&&G){localStorage.setItem('tdk',JSON.stringify(G));if(typeof B!=='undefined'&&B&&B.es&&B.es.some(e=>e.hp>0))localStorage.setItem('tdb',JSON.stringify({G,B}))}}catch(e){}}
 function verForce(nv){if(document.getElementById('verb'))return;verSave();let n=10;const d=document.createElement('div');d.id='verb';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:200;background:#2a1e4f;color:#ffe9a8;border-bottom:2px solid #e8c468;padding:8px 10px;font-size:14px;text-align:center';d.innerHTML='新しいバージョン（'+nv+'）があります。<b id="vern">'+n+'</b>秒後にリロードします。戦闘は保存済みなので、リロード後「つづきから」で再開できます。 <button onclick="location.reload()" style="margin-left:8px;padding:4px 12px">今すぐリロード</button>';document.body.appendChild(d);const iv=setInterval(()=>{n--;const e=document.getElementById('vern');if(e)e.textContent=n;if(n<=0){clearInterval(iv);verSave();location.reload()}},1000);setTimeout(()=>{clearInterval(iv);verSave();location.reload()},10000)}
 function verNewer(a,b){const na=parseInt((String(a).match(/(\d+)\s*$/)||[])[1]),nb=parseInt((String(b).match(/(\d+)\s*$/)||[])[1]);if(!isNaN(na)&&!isNaN(nb))return na>nb;return a!==b}
@@ -1829,6 +1829,7 @@ me.insertAdjacentHTML('afterend',`<div class="rlbar" style="--rc:${RLC[i]}" data
 /* ===== notice-1: 更新情報の表示／ヘカーティアの立ち絵 ===== */
 IMG.he='portrait-v10-hecatia.webp';IMG.nj='portrait-v10-yajima.webp';
 const NEWS=[
+{v:'special-2',b:145,t:['特殊ランの入れ替え：「七重苦」「強者の道」を廃止し、新しい特殊ラン「三札一閃」「双子ボス」を追加','特殊ランの難易度を引き上げ：借り物ガチャ・ボスラッシュ・気まぐれ霊力・全ランダムはHardに。金＝HPは開始時のお賽銭・商店価格・勝利時の回復を調整','気まぐれ霊力の範囲を0〜5に変更']},
 {v:'special-1',b:140,t:['新モード「特殊ラン」を追加。タイトル画面の「特殊ラン」ボタンから挑戦できる。通常の統計・実績・ラン履歴には反映されない別枠のラン（記録は特殊ラン専用に保存）','特殊ランは条件を満たすと解放され、解放時にトーストが出る。未解放の特殊ランは一覧に「？？？」と条件が表示される','特殊ランを8種類追加：借り物ガチャ・ボスラッシュ・気まぐれ霊力・全ランダム・ボス視点（八雲紫）・金＝HP・三札一閃・双子ボス','特殊ラン中は図鑑・シナジーの発見も数えない']},
 {v:'bonus-1',b:135,t:['特典キャラを1人追加（専用カード・専用武器つき）。解放条件はタイトル画面の「特典」ボタンで確認できる','キャラ選択：特典キャラを常に博麗霊夢の左に表示。未解放は「？？？」と解放条件、解放済みは金枠と「特典」バッジで表示する（未解放のキャラを選んでも始まらず、条件だけが表示される）','特典キャラの解放時に、専用の演出画面「特典キャラ解放！」を表示するように変更','タイトル画面に「特典」ボタンを追加。特典キャラの解放状況と条件を一覧で見られる']},
 {v:'endless-4',b:130,t:['エンドレスの変異を6種追加：ドロー-1／攻撃力-1／回復半減／呪い混入／会心封じ／敵の備え','商店の武器を、価格を金枠の中に表示し、枠そのものを押して買う形に変更','訳あり宝箱の中身は、開けるまで分からないように戻した','毎ターン敵にダメージを与えるパワー（上海人形など）で敵を倒したとき、報酬画面に進まず戦闘画面が残る不具合を修正','管理者パネルで武器を追加すると、前の戦闘画面に戻ってしまう不具合を修正']},
