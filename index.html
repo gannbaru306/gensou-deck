@@ -2390,7 +2390,7 @@ const coinP=()=>{let p=has('lc')?50+Math.min(30,10*((B&&B.cp)||0)):50;p+=(B&&B.p
 function coinWin(){const w=R(100)<coinP();if(has('lc')&&B)B.cp=w?0:(B.cp||0)+1;return w}
 NOWP.add('lc');
 // 1枚のカードで与えた総ダメージ（多段・全体の合計、オーバーキル・ブロック吸収分を含む）
-const YJ_NEED=1200;
+const YJ_NEED=1;
 {const _hY=hit;hit=function(e,v,p){if(B&&typeof B.rawd==='number'&&v>0)B.rawd+=v;return _hY(e,v,p)}}
 function yjUnlock(t){try{localStorage.setItem('tdyj','1')}catch(e){}try{bonusOv('nj','1枚で'+t+'ダメージ')}catch(e){}B.yjn=1}
 {const _pY=play;play=function(i){const prev=(B&&typeof B.rawd==='number')?B.rawd:0;if(B)B.rawd=0;
