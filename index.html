@@ -250,7 +250,7 @@ if(ex>0)out+=cv(ex,d.fire,0,0,0,0,0,0);
 const f=d.fire||TAG[id]==='f',m=G.ch==='pc'?2:1;
 if(!d.all&&!d.rnd){if(f&&e.frz)out+=6*m;if(f&&(e.p||0)>0)out+=(e.p||0)*2*m}
 return out}
-const VER='special-2',BUILD=145;
+const VER='special-2',BUILD=150;
 function verSave(){try{if(typeof G!=='undefined'&&G){localStorage.setItem('tdk',JSON.stringify(G));if(typeof B!=='undefined'&&B&&B.es&&B.es.some(e=>e.hp>0))localStorage.setItem('tdb',JSON.stringify({G,B}))}}catch(e){}}
 function verForce(nv){if(document.getElementById('verb'))return;verSave();let n=10;const d=document.createElement('div');d.id='verb';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:200;background:#2a1e4f;color:#ffe9a8;border-bottom:2px solid #e8c468;padding:8px 10px;font-size:14px;text-align:center';d.innerHTML='新しいバージョン（'+nv+'）があります。<b id="vern">'+n+'</b>秒後にリロードします。戦闘は保存済みなので、リロード後「つづきから」で再開できます。 <button onclick="location.reload()" style="margin-left:8px;padding:4px 12px">今すぐリロード</button>';document.body.appendChild(d);const iv=setInterval(()=>{n--;const e=document.getElementById('vern');if(e)e.textContent=n;if(n<=0){clearInterval(iv);verSave();location.reload()}},1000);setTimeout(()=>{clearInterval(iv);verSave();location.reload()},10000)}
 function verNewer(a,b){const na=parseInt((String(a).match(/(\d+)\s*$/)||[])[1]),nb=parseInt((String(b).match(/(\d+)\s*$/)||[])[1]);if(!isNaN(na)&&!isNaN(nb))return na>nb;return a!==b}
@@ -1829,6 +1829,7 @@ me.insertAdjacentHTML('afterend',`<div class="rlbar" style="--rc:${RLC[i]}" data
 /* ===== notice-1: 更新情報の表示／ヘカーティアの立ち絵 ===== */
 IMG.he='portrait-v10-hecatia.webp';IMG.nj='portrait-v10-yajima.webp';
 const NEWS=[
+{v:'special-2',b:150,t:['内部の仕組みの更新（数値を別ファイルで調整できるようにした）。遊び方への影響はなし']},
 {v:'special-2',b:145,t:['特殊ランの入れ替え：「七重苦」「強者の道」を廃止し、新しい特殊ラン「三札一閃」「双子ボス」を追加','特殊ランの難易度を引き上げ：借り物ガチャ・ボスラッシュ・気まぐれ霊力・全ランダムはHardに。金＝HPは開始時のお賽銭・商店価格・勝利時の回復を調整','気まぐれ霊力の範囲を0〜5に変更']},
 {v:'special-1',b:140,t:['新モード「特殊ラン」を追加。タイトル画面の「特殊ラン」ボタンから挑戦できる。通常の統計・実績・ラン履歴には反映されない別枠のラン（記録は特殊ラン専用に保存）','特殊ランは条件を満たすと解放され、解放時にトーストが出る。未解放の特殊ランは一覧に「？？？」と条件が表示される','特殊ランを8種類追加：借り物ガチャ・ボスラッシュ・気まぐれ霊力・全ランダム・ボス視点（八雲紫）・金＝HP・三札一閃・双子ボス','特殊ラン中は図鑑・シナジーの発見も数えない']},
 {v:'bonus-1',b:135,t:['特典キャラを1人追加（専用カード・専用武器つき）。解放条件はタイトル画面の「特典」ボタンで確認できる','キャラ選択：特典キャラを常に博麗霊夢の左に表示。未解放は「？？？」と解放条件、解放済みは金枠と「特典」バッジで表示する（未解放のキャラを選んでも始まらず、条件だけが表示される）','特典キャラの解放時に、専用の演出画面「特典キャラ解放！」を表示するように変更','タイトル画面に「特典」ボタンを追加。特典キャラの解放状況と条件を一覧で見られる']},
@@ -2560,6 +2561,104 @@ Object.assign(C.nj11.d,{bv:10});
 {const _fT=fight;fight=function(n,k){_fT(n,k);try{if(B&&B.es&&G.ch==='nj'){B.blk+=8;B.pw.atk=(B.pw.atk||0)+1;render()}}catch(e){}}}
 
 C.nj14.d.v=20;C.nj14.u.v=25;
+
+
+// ---- 数値の上書き（status.json／テスト適用）-------------------------------
+// 目的：ゲーム本体を編集せず、数値だけを別ファイルで上書きできるようにする。
+//  ・status.json（起動時に非同期で読み込み。無い／読めないときは何もしない）
+//  ・localStorage 'tdst'（管理ページの「テスト適用」。status.json より優先）
+// 対象は C / CH / E / DIFF / PR / EXH / W のみ。「変更した値だけ」を書く。
+// マージ規則：オブジェクトは再帰、配列とスカラーは置換。DIFFだけはインデックスごと。
+// 既存のIDだけが対象（存在しないカード・キャラ・敵・武器は無視）。型違いの値も無視する。
+const ST_LS = 'tdst';
+const ST_LOG = { ok: 0, skip: 0 };
+const stIsObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const stBad = (k) => k === '__proto__' || k === 'constructor' || k === 'prototype';
+const stClone = (x) => JSON.parse(JSON.stringify(x));
+function stSet(base, k, pv, creatable) {
+  const bv = base[k];
+  if (bv === undefined) {
+    if (!creatable || typeof pv === 'function' || pv === undefined || pv === null) return void ST_LOG.skip++;
+    if (typeof pv === 'number' && !isFinite(pv)) return void ST_LOG.skip++;
+    base[k] = stIsObj(pv) || Array.isArray(pv) ? stClone(pv) : pv;
+    return void ST_LOG.ok++;
+  }
+  if (stIsObj(bv) && stIsObj(pv)) return stMerge(bv, pv, true);
+  if (Array.isArray(bv) && Array.isArray(pv)) {
+    base[k] = stClone(pv);
+    return void ST_LOG.ok++;
+  }
+  if (typeof bv === typeof pv && !stIsObj(bv) && !Array.isArray(bv) && (typeof pv !== 'number' || isFinite(pv))) {
+    base[k] = pv;
+    return void ST_LOG.ok++;
+  }
+  ST_LOG.skip++;
+}
+// creatable=false：最上位のID（カードID・キャラID等）。存在しないIDは作らない。
+function stMerge(base, patch, creatable) {
+  for (const k of Object.keys(patch)) if (!stBad(k)) stSet(base, k, patch[k], creatable);
+}
+// DIFF は配列。[{h:..},{},null,...] のようにインデックスごとにマージ（{"2":{...}} の形も可）
+function stMergeDiff(patch) {
+  const each = Array.isArray(patch) ? patch.map((v, i) => [i, v]) : Object.entries(patch);
+  for (const [i, v] of each) {
+    const d = DIFF[+i];
+    if (!d || !stIsObj(v)) continue;
+    stMerge(d, v, true);
+    if (typeof v.t !== 'string' && (v.h !== undefined || v.a !== undefined))
+      d.t = String(d.t).replace(/敵HP×[\d.]+/, '敵HP×' + d.h).replace(/攻撃×[\d.]+/, '攻撃×' + d.a);
+  }
+}
+function stApply(st) {
+  if (!stIsObj(st)) return;
+  const T = { C, CH, E, PR, EXH, W };
+  for (const key of Object.keys(T)) if (stIsObj(st[key])) stMerge(T[key], st[key], false);
+  if (st.DIFF && typeof st.DIFF === 'object') stMergeDiff(st.DIFF);
+  try {
+    CXS.mc = {};
+  } catch (e) {}
+}
+function stLocal() {
+  try {
+    return JSON.parse(localStorage.getItem(ST_LS) || 'null');
+  } catch (e) {
+    return null;
+  }
+}
+// 起動：まず localStorage を同期で反映（タイトル描画前）。status.json は非同期で読み込み、
+// 届いたら「status.json → localStorage」の順で当て直す（localStorage が勝つ）。
+function stLoad() {
+  try {
+    stApply(stLocal());
+  } catch (e) {}
+  try {
+    fetch('status.json?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!stIsObj(j)) return;
+        stApply(j);
+        stApply(stLocal());
+        if (document.getElementById('cv')) title(); // タイトル画面なら、新しい数値で描き直す
+      })
+      .catch(() => {});
+  } catch (e) {}
+}
+{
+  const _tSt = title;
+  title = function () {
+    _tSt();
+    try {
+      if (localStorage.getItem(ST_LS))
+        document
+          .getElementById('app')
+          .insertAdjacentHTML(
+            'beforeend',
+            '<p class="log" style="font-size:11px;opacity:.7">数値テスト適用中（管理ページの「解除」で戻せます）</p>'
+          );
+    } catch (e) {}
+  };
+}
+stLoad();
 
 // キャラクター・カード登録後にタイトル画面を描画する
 title();
