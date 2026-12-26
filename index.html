@@ -3033,7 +3033,7 @@ title();
 <script>
 // タイトルBGM（イントロ→ループ）
 let BGM=null;
-async function bgmStart(){if(BGM||MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const load=async u=>AC.decodeAudioData(await(await fetch(u)).arrayBuffer());const[intro,loop]=await Promise.all([load('bgm-title-intro.ogg'),load('bgm-title.ogg')]);if(MUTE)return;const g=AC.createGain();g.gain.value=.5;g.connect(AC.destination);const t=AC.currentTime+.1;const a=AC.createBufferSource();a.buffer=intro;a.connect(g);a.start(t);const b=AC.createBufferSource();b.buffer=loop;b.loop=true;b.connect(g);b.start(t+intro.duration);BGM={a,b,g}}catch(e){}}
+async function bgmStart(){if(BGM||MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const load=async u=>{try{return await AC.decodeAudioData(await(await fetch(u+'.ogg')).arrayBuffer())}catch(e){return AC.decodeAudioData(await(await fetch(u+'.m4a')).arrayBuffer())}};const[intro,loop]=await Promise.all([load('bgm-title-intro'),load('bgm-title')]);if(MUTE)return;const g=AC.createGain();g.gain.value=.5;g.connect(AC.destination);const t=AC.currentTime+.1;const a=AC.createBufferSource();a.buffer=intro;a.connect(g);a.start(t);const b=AC.createBufferSource();b.buffer=loop;b.loop=true;b.connect(g);b.start(t+intro.duration);BGM={a,b,g}}catch(e){}}
 function bgmStop(){if(BGM){try{BGM.a.stop();BGM.b.stop()}catch(e){}BGM=null}}
 document.addEventListener('pointerdown',()=>{if(!MUTE)bgmStart()},{once:false});
 const _mu=document.getElementById('mu');if(_mu){const _oc=_mu.onclick;_mu.onclick=function(){_oc.call(this);if(MUTE)bgmStop();else bgmStart()}}
